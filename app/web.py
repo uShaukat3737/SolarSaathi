@@ -1,0 +1,144 @@
+from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation
+from email import policy
+from email.parser import BytesParser
+from io import BytesIO
+import logging
+from pathlib import Path
+from urllib.error import URLError
+from uuid import uuid4
+
+from app.analysis import analyze_output, summarize
+from app.views import render_page
+from pvmodel.expected_yield import PVProfile, SOUTH_AZIMUTH
+from pvmodel.inverter_csv import parse_inverter_csv
+from pvmodel.synthetic import generate_output
+
+LOGGER = logging.getLogger(__name__)
+MAX_FORM_BYTES = 12 * 1024 * 1024
+MAX_FIELD_LENGTH = 100
+SAMPLE_DAYS = 30
+SAMPLE_DAILY_KWH_PER_KW = 4.5
+SAMPLE_TARIFF = Decimal("35")
+MIN_WEATHER_YEAR = 2001
+STATIC_DIR = Path(__file__).with_name("static")
+ASSETS = {"/static/dashboard.css": "text/css", "/static/dashboard.js": "text/javascript"}
+DEFAULTS = {"city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}
+SECURITY_HEADERS = (
+    ("Content-Security-Policy", "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"),
+    ("X-Frame-Options", "DENY"),
+    ("X-Content-Type-Options", "nosniff"),
+    ("Strict-Transport-Security", "max-age=31536000"),
+    ("Referrer-Policy", "no-referrer"),
+    ("Cache-Control", "no-store"),
+)
+
+
+def read_form(environ) -> tuple[dict[str, str], dict[str, bytes]]:
+    content_type = environ.get("CONTENT_TYPE", "")
+    try:
+        length = int(environ.get("CONTENT_LENGTH", "0"))
+    except ValueError as error:
+        raise ValueError("Invalid upload length.") from error
+    if not 0 < length <= MAX_FORM_BYTES:
+        raise ValueError("Choose an upload under 12 MB.")
+    if not content_type.lower().startswith("multipart/form-data;") or "\r" in content_type or "\n" in content_type:
+        raise ValueError("Use the upload form to submit files.")
+    payload = environ["wsgi.input"].read(length)
+    message = BytesParser(policy=policy.default).parsebytes(f"Content-Type: {content_type}\r\n\r\n".encode() + payload)
+    if not message.is_multipart() or message.defects or len(payload) != length:
+        raise ValueError("The upload could not be read.")
+    fields, files = {}, {}
+    for part in message.iter_parts():
+        name = part.get_param("name", header="content-disposition")
+        if name not in DEFAULTS and name not in ("mode", "csv", "photo"):
+            continue
+        if name in fields or name in files:
+            raise ValueError("The upload contains repeated form fields.")
+        value = part.get_payload(decode=True)
+        if value is None or part.defects:
+            raise ValueError("The upload contains an invalid field.")
+        if name in ("csv", "photo"):
+            files[name] = value
+            continue
+        if len(value) > MAX_FIELD_LENGTH:
+            raise ValueError("A profile field is too long.")
+        fields[name] = value.decode("utf-8").strip()
+    return fields, files
+
+
+def form_number(value: str, label: str, *, maximum: int) -> Decimal:
+    try:
+        number = Decimal(value)
+    except InvalidOperation as error:
+        raise ValueError(f"Enter a valid {label}.") from error
+    if not number.is_finite() or not 0 <= number <= maximum:
+        raise ValueError(f"Enter a valid {label}.")
+    return number
+
+
+def analyze_form(fields, files, weather, predict, select):
+    try:
+        profile = PVProfile(
+            float(fields["capacity"]), float(fields["latitude"]), float(fields["longitude"]),
+            float(fields["tilt"]) if fields["tilt"] else None,
+            float(fields["azimuth"]) if fields["azimuth"] else SOUTH_AZIMUTH,
+        )
+    except (KeyError, ValueError) as error:
+        raise ValueError(str(error) if str(error).endswith(".") else "Check the numeric system profile fields.") from error
+    if profile.capacity_kw > 10_000:
+        raise ValueError("Enter a rooftop system capacity up to 10,000 kW.")
+    sample = fields.get("mode") == "sample"
+    tariff = form_number(fields["tariff"], "tariff", maximum=100_000) if fields["tariff"] or (files.get("csv") and not sample) else SAMPLE_TARIFF
+    cost = form_number(fields["cleaning_cost"], "cleaning cost", maximum=100_000_000) if fields["cleaning_cost"] else None
+    if sample:
+        expected = {date(2025, 6, 1) + timedelta(days=index): profile.capacity_kw * SAMPLE_DAILY_KWH_PER_KW for index in range(SAMPLE_DAYS)}
+        return summarize(generate_output(expected, "soiling"), tariff=tariff, cleaning_cost=cost), True
+    if not files.get("photo") and not files.get("csv"):
+        raise ValueError("Upload a panel photo or inverter CSV to analyze your system.")
+    if files.get("photo") and predict is None:
+        raise ValueError("Photo analysis needs the classifier checkpoint from Colab.")
+    prediction = predict(BytesIO(files["photo"])) if files.get("photo") else None
+    if not files.get("csv"):
+        return summarize([], tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select), False
+    if weather is None:
+        raise ValueError("Configure NASA POWER before analyzing inverter readings.")
+    actual = parse_inverter_csv(files["csv"].decode("utf-8-sig"))
+    if min(actual).year < MIN_WEATHER_YEAR:
+        raise ValueError("Hourly weather is available for dates from 2001 onward.")
+    hours = weather(profile.latitude, profile.longitude, min(actual) - timedelta(days=1), max(actual))
+    return analyze_output(actual, profile, hours, tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select), False
+
+
+def create_app(*, weather=None, predict=None, select=None):
+    def application(environ, start_response):
+        path, method = environ.get("PATH_INFO", "/"), environ.get("REQUEST_METHOD", "GET")
+        status, content_type = "200 OK", "text/html; charset=utf-8"
+        fields, analysis, sample, error = DEFAULTS.copy(), None, False, ""
+        if path in ASSETS and method == "GET" and (STATIC_DIR / Path(path).name).is_file():
+            body = (STATIC_DIR / Path(path).name).read_bytes()
+            content_type = ASSETS[path]
+        elif path == "/" and method in ("GET", "POST"):
+            if method == "POST":
+                try:
+                    origin = environ.get("HTTP_ORIGIN")
+                    if origin and origin != f"https://{environ.get('HTTP_HOST', '')}":
+                        raise ValueError("Open the app directly before submitting a file.")
+                    values, files = read_form(environ)
+                    fields.update(values)
+                    analysis, sample = analyze_form(fields, files, weather, predict, select)
+                except UnicodeError:
+                    status, error = "400 Bad Request", "Save your inverter CSV as UTF-8 and upload it again."
+                except ValueError as failure:
+                    status, error = "400 Bad Request", str(failure)
+                except (OSError, URLError) as failure:
+                    request_id = uuid4().hex
+                    LOGGER.warning("Analysis source unavailable", extra={"request_id": request_id, "reason_type": type(failure).__name__})
+                    status, error = "503 Service Unavailable", f"An analysis source is temporarily unavailable. Reference {request_id}."
+            body = render_page(fields, analysis, sample=sample, error=error).encode("utf-8")
+        else:
+            status, content_type, body = "404 Not Found", "text/plain; charset=utf-8", b"Page not found."
+        start_response(status, [("Content-Type", content_type), ("Content-Length", str(len(body))), *SECURITY_HEADERS])
+        return [body]
+
+    return application
