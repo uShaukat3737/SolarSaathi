@@ -55,7 +55,7 @@ def prepare_dataset(source: Path, output: Path, *, max_distance: int = DEFAULT_H
     excluded: Counter = Counter()
     unreadable: list[str] = []
     hashes = {split: scan_split(source / split, excluded, unreadable) for split in SPLIT_PRIORITY}
-    duplicates = find_cross_split_duplicates(hashes, max_distance=max_distance)
+    duplicates = find_cross_split_duplicates(hashes, max_distance=max_distance, within_split=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     counts = {split: dict.fromkeys(LABELS.values(), 0) for split in SPLIT_PRIORITY}
     with TemporaryDirectory(dir=output.parent) as staging:
