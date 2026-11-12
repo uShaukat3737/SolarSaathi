@@ -40,3 +40,16 @@ class WebTest(unittest.TestCase):
         self.assertIn("86.0%", response)
         self.assertIn("&lt;script&gt;", response)
         self.assertNotIn("<script>", response)
+
+    def test_browser_script_is_served_for_profile_storage_and_chart(self):
+        from app.web import create_app
+
+        environment = {"PATH_INFO": "/static/dashboard.js"}
+        setup_testing_defaults(environment)
+        status = []
+        script = b"".join(create_app()(environment, lambda code, headers: status.append((code, dict(headers)))))
+
+        self.assertEqual(status[0][0], "200 OK")
+        self.assertEqual(status[0][1]["Content-Type"], "text/javascript")
+        self.assertIn(b"localStorage", script)
+        self.assertIn(b"output-chart", script)
