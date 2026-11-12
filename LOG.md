@@ -1,0 +1,3 @@
+- Done — Verified the downloaded image splits, built the resumable Colab workflow, and checked the Week 1 web and CLI flows with synthetic output and live NASA POWER weather.
+- Blocked — The final Colab checkpoint and held-out metrics are pending. The optional hosted guidance client has fixture coverage and still needs a live provider run.
+- Next — Load the finished Colab checkpoint and verify a real photo and inverter CSV in the same web session.

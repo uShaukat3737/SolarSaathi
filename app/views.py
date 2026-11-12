@@ -63,7 +63,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         missing = f'<p class="notice">Skipped dates with incomplete weather data: {dates}.</p>'
     outage_count = len(analysis.assessment.outage_days)
     outages = f'<p class="notice">Zero-output days excluded from fault and loss estimates: {outage_count}.</p>' if outage_count else ""
-    sample_note = '<p class="notice">Sample report using simulated output and weather.</p>' if sample else ""
+    sample_note = '<p class="notice">Sample report using simulated inverter readings and expected generation.</p>' if sample else ""
     pattern = f'<p class="pattern">{escape(report.pattern)}</p>' if analysis.days else ""
     return f"""
     <section id="results" class="results" aria-label="Analysis results">

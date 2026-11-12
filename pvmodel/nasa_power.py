@@ -1,6 +1,7 @@
 from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
+import logging
 from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -17,6 +18,7 @@ MAX_REQUEST_DAYS = 62
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 REQUEST_TIMEOUT_SECONDS = 25
 FILL_VALUE = -999
+LOGGER = logging.getLogger(__name__)
 
 
 class HTTPSRedirectHandler(HTTPRedirectHandler):
@@ -80,9 +82,8 @@ class NasaPowerClient:
         if cached.is_file():
             try:
                 return parse_weather(cached.read_bytes())
-            except (OSError, ValueError):
-                # Rebuild invalid cache entries from the upstream source.
-                pass
+            except (OSError, ValueError) as error:
+                LOGGER.warning("Rebuilding weather cache key=%s reason_type=%s", key, type(error).__name__)
         data = self.fetch(url)
         hours = parse_weather(data)
         self.cache.mkdir(parents=True, exist_ok=True)
