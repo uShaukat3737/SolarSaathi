@@ -1,0 +1,42 @@
+from datetime import datetime, timedelta, timezone
+from io import BytesIO
+from types import SimpleNamespace
+import unittest
+from wsgiref.util import setup_testing_defaults
+
+from pvmodel.expected_yield import WeatherHour
+
+
+class WebTest(unittest.TestCase):
+    def test_profile_photo_and_csv_return_a_safe_grounded_report(self):
+        from app.web import create_app
+
+        start = datetime(2025, 5, 31, 19, tzinfo=timezone.utc)
+        hours = [WeatherHour(start + timedelta(hours=index), 500, 0, 500, 25, 500) for index in range(24)]
+        application = create_app(
+            weather=lambda *_: hours,
+            predict=lambda _: SimpleNamespace(label="Physical damage", confidence=0.86),
+        )
+        fields = {"capacity": "1", "city": "<script>", "latitude": "33.7", "longitude": "73.1", "tilt": "0", "tariff": "20"}
+        parts = [f'--fixture\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n' for name, value in fields.items()]
+        parts.extend([
+            '--fixture\r\nContent-Disposition: form-data; name="csv"; filename="output.csv"\r\n\r\ndate,kwh\n2025-06-01,1\n\r\n',
+            '--fixture\r\nContent-Disposition: form-data; name="photo"; filename="panel.jpg"\r\n\r\nimage-data\r\n',
+            '--fixture--\r\n',
+        ])
+        body = "".join(parts).encode()
+        environment = {}
+        setup_testing_defaults(environment)
+        environment.update(REQUEST_METHOD="POST", CONTENT_TYPE="multipart/form-data; boundary=fixture", CONTENT_LENGTH=str(len(body)))
+        environment["wsgi.input"] = BytesIO(body)
+        status = []
+
+        response = b"".join(application(environment, lambda code, headers: status.append((code, dict(headers))))).decode()
+
+        self.assertEqual(status[0][0], "200 OK")
+        self.assertIn("frame-ancestors 'none'", status[0][1]["Content-Security-Policy"])
+        self.assertIn("PKR 164.50", response)
+        self.assertIn("qualified solar technician", response)
+        self.assertIn("86.0%", response)
+        self.assertIn("&lt;script&gt;", response)
+        self.assertNotIn("<script>", response)
