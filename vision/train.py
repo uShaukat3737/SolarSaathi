@@ -16,13 +16,19 @@ LEARNING_RATE = 0.0004
 TRAINING_THREADS = 4
 
 
+def resolve_device(name: str) -> torch.device:
+    if name == "cuda" and not torch.cuda.is_available():
+        raise ValueError("Select a GPU runtime in Colab before starting training.")
+    return torch.device(name)
+
+
 @torch.inference_mode()
-def evaluate(model, batches) -> dict:
+def evaluate(model, batches, *, device: torch.device = torch.device("cpu")) -> dict:
     model.eval()
     class_count = len(LABELS)
     matrix = torch.zeros((class_count, class_count), dtype=torch.int64)
     for images, truth in batches:
-        predictions = model(images).argmax(dim=1)
+        predictions = model(images.to(device)).argmax(dim=1).cpu()
         matrix += torch.bincount(truth * class_count + predictions, minlength=class_count**2).reshape_as(matrix)
     result = {}
     for index, label in enumerate(LABELS):
@@ -60,7 +66,7 @@ def load_split(path: Path, transform) -> datasets.ImageFolder:
     return dataset
 
 
-def fit_classifier(data: Path, checkpoint: Path, *, epochs: int, robust: bool) -> list[dict]:
+def fit_classifier(data: Path, checkpoint: Path, *, epochs: int, robust: bool, device: torch.device) -> list[dict]:
     if epochs < 1:
         raise ValueError("Choose at least one training epoch.")
     torch.manual_seed(SEED)
@@ -70,12 +76,13 @@ def fit_classifier(data: Path, checkpoint: Path, *, epochs: int, robust: bool) -
     training_batches = DataLoader(training, batch_size=BATCH_SIZE, shuffle=True)
     validation_batches = DataLoader(validation, batch_size=BATCH_SIZE)
     counts = torch.bincount(torch.tensor(training.targets), minlength=len(LABELS))
-    criterion = nn.CrossEntropyLoss(weight=(1 / counts.float().sqrt()))
+    criterion = nn.CrossEntropyLoss(weight=(1 / counts.float().sqrt()).to(device))
 
     model = resnet18(weights=ResNet18_Weights.DEFAULT)
     model.requires_grad_(False)
     model.layer4.requires_grad_(True)
     model.fc = nn.Linear(model.fc.in_features, len(LABELS))
+    model.to(device)
     optimizer = torch.optim.AdamW(filter(lambda parameter: parameter.requires_grad, model.parameters()), lr=LEARNING_RATE)
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
     history = []
@@ -85,9 +92,9 @@ def fit_classifier(data: Path, checkpoint: Path, *, epochs: int, robust: bool) -
         model.layer4.train()
         for images, truth in training_batches:
             optimizer.zero_grad()
-            criterion(model(images), truth).backward()
+            criterion(model(images.to(device)), truth.to(device)).backward()
             optimizer.step()
-        metrics = evaluate(model, validation_batches)
+        metrics = evaluate(model, validation_batches, device=device)
         history.append(metrics)
         score = metrics["macro_f1"]
         print(f"Epoch {epoch + 1}/{epochs}: validation macro F1 {score:.4f}", flush=True)
@@ -103,15 +110,20 @@ def main() -> None:
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("metrics", type=Path)
     parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--robust", action="store_true")
     parser.add_argument("--test", action="store_true", help="Evaluate the selected checkpoint on the held-out split.")
     args = parser.parse_args()
-    validation = fit_classifier(args.dataset, args.checkpoint, epochs=args.epochs, robust=args.robust)
+    try:
+        device = resolve_device(args.device)
+    except ValueError as error:
+        parser.error(str(error))
+    validation = fit_classifier(args.dataset, args.checkpoint, epochs=args.epochs, robust=args.robust, device=device)
     metrics = {"labels": LABELS, "robust_augmentation": args.robust, "validation": validation}
     if args.test:
-        model = load_classifier(args.checkpoint).model
+        model = load_classifier(args.checkpoint).model.to(device)
         test = load_split(args.dataset / "test", IMAGE_TO_TENSOR)
-        metrics["test"] = evaluate(model, DataLoader(test, batch_size=BATCH_SIZE))
+        metrics["test"] = evaluate(model, DataLoader(test, batch_size=BATCH_SIZE), device=device)
     args.metrics.parent.mkdir(parents=True, exist_ok=True)
     args.metrics.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
 
