@@ -1,0 +1,34 @@
+{
+  "hash_distance": 4,
+  "duplicates_removed": 531,
+  "excluded_classes": {
+    "electrical-damage": 225,
+    "snow-covered": 262
+  },
+  "unreadable_images": [],
+  "split_sizes": {
+    "test": 62,
+    "val": 293,
+    "train": 201
+  },
+  "class_counts": {
+    "test": {
+      "Bird droppings": 14,
+      "Clean": 18,
+      "Dusty": 15,
+      "Physical damage": 15
+    },
+    "val": {
+      "Bird droppings": 75,
+      "Clean": 91,
+      "Dusty": 87,
+      "Physical damage": 40
+    },
+    "train": {
+      "Bird droppings": 41,
+      "Clean": 71,
+      "Dusty": 76,
+      "Physical damage": 13
+    }
+  }
+}

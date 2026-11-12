@@ -1,0 +1,120 @@
+import argparse
+import json
+from pathlib import Path
+
+import torch
+from torch import nn
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+from torchvision.models import ResNet18_Weights, resnet18
+
+from vision.classifier import IMAGE_SIZE, IMAGE_TO_TENSOR, LABELS, load_classifier
+
+SEED = 42
+BATCH_SIZE = 24
+LEARNING_RATE = 0.0004
+TRAINING_THREADS = 4
+
+
+@torch.inference_mode()
+def evaluate(model, batches) -> dict:
+    model.eval()
+    class_count = len(LABELS)
+    matrix = torch.zeros((class_count, class_count), dtype=torch.int64)
+    for images, truth in batches:
+        predictions = model(images).argmax(dim=1)
+        matrix += torch.bincount(truth * class_count + predictions, minlength=class_count**2).reshape_as(matrix)
+    result = {}
+    for index, label in enumerate(LABELS):
+        correct = matrix[index, index].item()
+        support = matrix[index].sum().item()
+        predicted = matrix[:, index].sum().item()
+        result[label] = {
+            "precision": correct / max(predicted, 1),
+            "recall": correct / max(support, 1),
+            "f1": 2 * correct / max(support + predicted, 1),
+            "support": support,
+        }
+    return {
+        "macro_f1": sum(metrics["f1"] for metrics in result.values()) / class_count,
+        "per_class": result,
+        "confusion_matrix": matrix.tolist(),
+    }
+
+
+def training_transform(robust: bool) -> transforms.Compose:
+    augmentation = [transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)), transforms.RandomHorizontalFlip()]
+    if robust:
+        augmentation.extend([
+            transforms.RandomPerspective(distortion_scale=0.2, p=0.3),
+            transforms.ColorJitter(brightness=0.25, contrast=0.25),
+            transforms.RandomApply([transforms.GaussianBlur(kernel_size=3)], p=0.2),
+        ])
+    return transforms.Compose([*augmentation, IMAGE_TO_TENSOR])
+
+
+def load_split(path: Path, transform) -> datasets.ImageFolder:
+    dataset = datasets.ImageFolder(path, transform=transform)
+    if tuple(dataset.classes) != LABELS:
+        raise ValueError(f"{path.name} must contain all four classifier labels.")
+    return dataset
+
+
+def fit_classifier(data: Path, checkpoint: Path, *, epochs: int, robust: bool) -> list[dict]:
+    if epochs < 1:
+        raise ValueError("Choose at least one training epoch.")
+    torch.manual_seed(SEED)
+    torch.set_num_threads(TRAINING_THREADS)
+    training = load_split(data / "train", training_transform(robust))
+    validation = load_split(data / "val", IMAGE_TO_TENSOR)
+    training_batches = DataLoader(training, batch_size=BATCH_SIZE, shuffle=True)
+    validation_batches = DataLoader(validation, batch_size=BATCH_SIZE)
+    counts = torch.bincount(torch.tensor(training.targets), minlength=len(LABELS))
+    criterion = nn.CrossEntropyLoss(weight=(1 / counts.float().sqrt()))
+
+    model = resnet18(weights=ResNet18_Weights.DEFAULT)
+    model.requires_grad_(False)
+    model.layer4.requires_grad_(True)
+    model.fc = nn.Linear(model.fc.in_features, len(LABELS))
+    optimizer = torch.optim.AdamW(filter(lambda parameter: parameter.requires_grad, model.parameters()), lr=LEARNING_RATE)
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    history = []
+    best_f1 = -1.0
+    for epoch in range(epochs):
+        model.eval()
+        model.layer4.train()
+        for images, truth in training_batches:
+            optimizer.zero_grad()
+            criterion(model(images), truth).backward()
+            optimizer.step()
+        metrics = evaluate(model, validation_batches)
+        history.append(metrics)
+        score = metrics["macro_f1"]
+        print(f"Epoch {epoch + 1}/{epochs}: validation macro F1 {score:.4f}", flush=True)
+        if score > best_f1:
+            torch.save(model.state_dict(), checkpoint)
+            best_f1 = score
+    return history
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Fine-tune ResNet-18 on the prepared PV panel dataset.")
+    parser.add_argument("dataset", type=Path)
+    parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("metrics", type=Path)
+    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--robust", action="store_true")
+    parser.add_argument("--test", action="store_true", help="Evaluate the selected checkpoint on the held-out split.")
+    args = parser.parse_args()
+    validation = fit_classifier(args.dataset, args.checkpoint, epochs=args.epochs, robust=args.robust)
+    metrics = {"labels": LABELS, "robust_augmentation": args.robust, "validation": validation}
+    if args.test:
+        model = load_classifier(args.checkpoint).model
+        test = load_split(args.dataset / "test", IMAGE_TO_TENSOR)
+        metrics["test"] = evaluate(model, DataLoader(test, batch_size=BATCH_SIZE))
+    args.metrics.parent.mkdir(parents=True, exist_ok=True)
+    args.metrics.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
