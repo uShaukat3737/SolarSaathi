@@ -17,3 +17,13 @@ class ColabNotebookTest(unittest.TestCase):
         self.assertIn('files.download', code)
         self.assertIn('restore_session', code)
         self.assertIn('"--resume"', code)
+
+    def test_notebook_uses_drive_archive_and_supports_private_git_pull(self):
+        path = Path(__file__).resolve().parents[1] / "notebooks/train_classifier.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        cells = {cell["id"]: "".join(cell["source"]) for cell in notebook["cells"]}
+        self.assertIn("/content/drive/MyDrive/solarSathi", cells["setup"])
+        self.assertIn('DRIVE_PROJECT / "archive.zip"', cells["setup"])
+        self.assertIn('userdata.get("SOLARSAATHI_GITHUB_TOKEN")', cells["checkout"])
+        self.assertIn('"pull", "--ff-only"', cells["checkout"])
+        self.assertIn('"clone", "--branch"', cells["checkout"])
