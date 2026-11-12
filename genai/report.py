@@ -1,0 +1,81 @@
+from dataclasses import dataclass
+from decimal import Decimal
+import logging
+from typing import Callable
+
+from genai.kb import Guidance, KNOWLEDGE_BASE
+from pvmodel.anomaly import Assessment
+from pvmodel.loss import LossEstimate
+
+LOGGER = logging.getLogger(__name__)
+MAX_GUIDANCE = 3
+PATTERNS = {
+    "possible_step_drop": ("Possible sudden output drop", "step"),
+    "possible_soiling": ("Possible gradual soiling", "soiling"),
+    "possible_uniform_low": ("Possible consistently low output", "uniform"),
+    "no_pattern": ("No clear output pattern", "monitoring"),
+    "insufficient_data": ("Too few clear days for an output pattern", "monitoring"),
+}
+LABEL_TAGS = {"Physical damage": "physical", "Dusty": "dust", "Bird droppings": "bird"}
+RECOMMENDATIONS = {
+    "call_technician": "Contact a qualified solar technician for inspection. Keep clear of damaged panels and electrical equipment.",
+    "clean_now": "Arrange professional cleaning now if an inspection confirms surface deposits.",
+    "request_cleaning_quote": "Ask a cleaning provider for a quote to compare with the estimated loss.",
+    "monitor": "Continue monitoring and review the inverter records if the shortfall persists.",
+}
+
+
+@dataclass(frozen=True)
+class MaintenanceReport:
+    pattern: str
+    label: str | None
+    confidence: float | None
+    loss_pkr: Decimal
+    recommendation: str
+    guidance: tuple[Guidance, ...]
+    guidance_mode: str
+
+
+def retrieve(pattern_tag: str, label: str | None, has_outages: bool) -> tuple[Guidance, ...]:
+    tag_scores = {pattern_tag: 4, "monitoring": 1} if pattern_tag != "monitoring" else {"monitoring": 4}
+    if label in LABEL_TAGS:
+        tag_scores[LABEL_TAGS[label]] = 4
+    if pattern_tag == "step" or label == "Physical damage":
+        tag_scores["electrical"] = 5
+    if has_outages:
+        tag_scores["outage"] = 2
+    ranked = sorted(KNOWLEDGE_BASE, key=lambda item: -sum(tag_scores.get(tag, 0) for tag in item.tags))
+    return tuple(ranked[:MAX_GUIDANCE])
+
+
+def build_report(
+    assessment: Assessment,
+    loss: LossEstimate,
+    *,
+    label: str | None = None,
+    confidence: float | None = None,
+    select: Callable[[dict], list[str]] | None = None,
+) -> MaintenanceReport:
+    pattern, tag = PATTERNS[assessment.pattern]
+    guidance = retrieve(tag, label, bool(assessment.outage_days))
+    action = "call_technician" if label == "Physical damage" else loss.action
+    if action == "clean_in_days":
+        recommendation = f"At the observed rate, the estimated loss could reach the cleaning cost in {loss.days_to_clean} days. Arrange professional cleaning if deposits are confirmed."
+    else:
+        recommendation = RECOMMENDATIONS[action]
+    guidance_mode = "local"
+    if select is not None:
+        candidates = {item.id: item for item in guidance}
+        try:
+            ids = select({
+                "pattern": pattern, "label": label, "confidence": confidence,
+                "loss_pkr": str(loss.total_pkr), "gap_kwh": str(sum(item.gap_kwh for item in loss.months.values())),
+                "passages": [{"id": item.id, "text": item.text} for item in guidance],
+            })
+            if len(ids) not in (2, MAX_GUIDANCE) or len(set(ids)) != len(ids) or any(item not in candidates for item in ids):
+                raise ValueError("Report guidance did not match retrieved sources.")
+            guidance = tuple(candidates[item] for item in ids)
+            guidance_mode = "hosted"
+        except (KeyError, OSError, TypeError, ValueError) as error:
+            LOGGER.warning("Using local report guidance", extra={"reason_type": type(error).__name__})
+    return MaintenanceReport(pattern, label, confidence, loss.total_pkr, recommendation, guidance, guidance_mode)
