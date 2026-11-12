@@ -9,6 +9,7 @@ from torchvision import datasets, transforms
 from torchvision.models import ResNet18_Weights, resnet18
 
 from vision.classifier import IMAGE_SIZE, IMAGE_TO_TENSOR, LABELS, load_classifier
+from vision.training_state import atomic_save, restore_epoch, save_epoch
 
 SEED = 42
 BATCH_SIZE = 24
@@ -66,7 +67,9 @@ def load_split(path: Path, transform) -> datasets.ImageFolder:
     return dataset
 
 
-def fit_classifier(data: Path, checkpoint: Path, *, epochs: int, robust: bool, device: torch.device) -> list[dict]:
+def fit_classifier(
+    data: Path, checkpoint: Path, *, epochs: int, robust: bool, device: torch.device, resume: bool = False
+) -> list[dict]:
     if epochs < 1:
         raise ValueError("Choose at least one training epoch.")
     torch.manual_seed(SEED)
@@ -78,16 +81,22 @@ def fit_classifier(data: Path, checkpoint: Path, *, epochs: int, robust: bool, d
     counts = torch.bincount(torch.tensor(training.targets), minlength=len(LABELS))
     criterion = nn.CrossEntropyLoss(weight=(1 / counts.float().sqrt()).to(device))
 
-    model = resnet18(weights=ResNet18_Weights.DEFAULT)
+    model = resnet18(weights=None if resume else ResNet18_Weights.DEFAULT)
     model.requires_grad_(False)
     model.layer4.requires_grad_(True)
     model.fc = nn.Linear(model.fc.in_features, len(LABELS))
     model.to(device)
     optimizer = torch.optim.AdamW(filter(lambda parameter: parameter.requires_grad, model.parameters()), lr=LEARNING_RATE)
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
-    history = []
-    best_f1 = -1.0
-    for epoch in range(epochs):
+    if resume:
+        state = restore_epoch(checkpoint, model, optimizer, robust=robust)
+        history = state["history"]
+        best_model = state["best_model"]
+        print(f"Resuming after epoch {len(history)}", flush=True)
+    else:
+        history, best_model = [], {}
+    best_f1 = max((metrics["macro_f1"] for metrics in history), default=-1.0)
+    for epoch in range(len(history), epochs):
         model.eval()
         model.layer4.train()
         for images, truth in training_batches:
@@ -98,9 +107,13 @@ def fit_classifier(data: Path, checkpoint: Path, *, epochs: int, robust: bool, d
         history.append(metrics)
         score = metrics["macro_f1"]
         print(f"Epoch {epoch + 1}/{epochs}: validation macro F1 {score:.4f}", flush=True)
-        if score > best_f1:
-            torch.save(model.state_dict(), checkpoint)
+        improved = score > best_f1
+        if improved:
+            best_model = {name: tensor.detach().cpu().clone() for name, tensor in model.state_dict().items()}
             best_f1 = score
+        save_epoch(checkpoint, model, optimizer, history, best_model, robust=robust)
+        if improved:
+            atomic_save(best_model, checkpoint)
     return history
 
 
@@ -113,12 +126,15 @@ def main() -> None:
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--robust", action="store_true")
     parser.add_argument("--test", action="store_true", help="Evaluate the selected checkpoint on the held-out split.")
+    parser.add_argument("--resume", action="store_true", help="Restore the latest completed epoch and optimizer.")
     args = parser.parse_args()
     try:
         device = resolve_device(args.device)
     except ValueError as error:
         parser.error(str(error))
-    validation = fit_classifier(args.dataset, args.checkpoint, epochs=args.epochs, robust=args.robust, device=device)
+    validation = fit_classifier(
+        args.dataset, args.checkpoint, epochs=args.epochs, robust=args.robust, device=device, resume=args.resume
+    )
     metrics = {"labels": LABELS, "robust_augmentation": args.robust, "validation": validation}
     if args.test:
         model = load_classifier(args.checkpoint).model.to(device)
