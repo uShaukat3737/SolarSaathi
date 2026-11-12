@@ -1,0 +1,22 @@
+from decimal import Decimal
+import unittest
+
+from pvmodel.anomaly import Assessment
+from pvmodel.loss import LossEstimate
+
+
+class ReportTest(unittest.TestCase):
+    def test_unknown_model_guidance_cannot_replace_figures_or_electrical_recommendation(self):
+        from genai.report import build_report
+
+        report = build_report(
+            Assessment("possible_step_drop", (), 12), LossEstimate({}, Decimal("137.25"), "call_technician"),
+            label="Physical damage", confidence=0.86, select=lambda _: ["Climb the roof for PKR 99999"],
+        )
+
+        self.assertEqual(report.loss_pkr, Decimal("137.25"))
+        self.assertEqual(report.guidance_mode, "local")
+        self.assertIn("qualified solar technician", report.recommendation)
+        self.assertIn("Possible", report.pattern)
+        self.assertTrue(2 <= len(report.guidance) <= 3)
+        self.assertTrue(all(item.source_url.startswith("https://") for item in report.guidance))
