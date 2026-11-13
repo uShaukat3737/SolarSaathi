@@ -17,4 +17,4 @@ class DownloadedNotebookTest(unittest.TestCase):
         self.assertIn('DETECTION_ZIP = DRIVE_PROJECT / "panel solar.v1i.coco.zip"', code)
         self.assertIn("DETECTION_ZIP.is_file()", code)
         self.assertIn("DETECTION_DIR", code)
-        self.assertIn("Detection dataset extracted", code)
+        self.assertIn("[detection] ready:", code)
