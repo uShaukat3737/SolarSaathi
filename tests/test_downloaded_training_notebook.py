@@ -31,3 +31,5 @@ class DownloadedNotebookTest(unittest.TestCase):
         self.assertIn("Optional training runs", headings)
         self.assertIn("yolo_bbox2segment", code)
         self.assertIn("train_classifier_benchmarks(epochs=12)", code)
+        self.assertIn("CROSS_SPLIT_DUPLICATES", code)
+        self.assertIn("Skipping exact duplicate", code)
