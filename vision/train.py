@@ -6,15 +6,19 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
-from torchvision.models import ResNet18_Weights, resnet18
-
 from vision.classifier import IMAGE_SIZE, IMAGE_TO_TENSOR, LABELS, load_classifier
+from vision.models import MODEL_NAMES, build_model as build_classifier_model
 from vision.training_state import atomic_save, restore_epoch, save_epoch
 
 SEED = 42
 BATCH_SIZE = 24
 LEARNING_RATE = 0.0004
 TRAINING_THREADS = 4
+
+
+def build_model(model_name: str, *, pretrained: bool) -> nn.Module:
+    """Build a supported classifier with the SolarSaathi output size."""
+    return build_classifier_model(model_name, num_classes=len(LABELS), pretrained=pretrained)
 
 
 def resolve_device(name: str) -> torch.device:
@@ -68,7 +72,14 @@ def load_split(path: Path, transform) -> datasets.ImageFolder:
 
 
 def fit_classifier(
-    data: Path, checkpoint: Path, *, epochs: int, robust: bool, device: torch.device, resume: bool = False
+    data: Path,
+    checkpoint: Path,
+    *,
+    epochs: int,
+    robust: bool,
+    device: torch.device,
+    resume: bool = False,
+    model_name: str = "resnet18",
 ) -> list[dict]:
     if epochs < 1:
         raise ValueError("Choose at least one training epoch.")
@@ -81,10 +92,10 @@ def fit_classifier(
     counts = torch.bincount(torch.tensor(training.targets), minlength=len(LABELS))
     criterion = nn.CrossEntropyLoss(weight=(1 / counts.float().sqrt()).to(device))
 
-    model = resnet18(weights=None if resume else ResNet18_Weights.DEFAULT)
+    model = build_model(model_name, pretrained=not resume)
     model.requires_grad_(False)
-    model.layer4.requires_grad_(True)
-    model.fc = nn.Linear(model.fc.in_features, len(LABELS))
+    trainable_module = model.layer4 if model_name == "resnet18" else model.classifier
+    trainable_module.requires_grad_(True)
     model.to(device)
     optimizer = torch.optim.AdamW(filter(lambda parameter: parameter.requires_grad, model.parameters()), lr=LEARNING_RATE)
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -98,7 +109,7 @@ def fit_classifier(
     best_f1 = max((metrics["macro_f1"] for metrics in history), default=-1.0)
     for epoch in range(len(history), epochs):
         model.eval()
-        model.layer4.train()
+        trainable_module.train()
         for images, truth in training_batches:
             optimizer.zero_grad()
             criterion(model(images.to(device)), truth.to(device)).backward()
@@ -118,7 +129,7 @@ def fit_classifier(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Fine-tune ResNet-18 on the prepared PV panel dataset.")
+    parser = argparse.ArgumentParser(description="Fine-tune a SolarSaathi classifier.")
     parser.add_argument("dataset", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("metrics", type=Path)
@@ -127,17 +138,24 @@ def main() -> None:
     parser.add_argument("--robust", action="store_true")
     parser.add_argument("--test", action="store_true", help="Evaluate the selected checkpoint on the held-out split.")
     parser.add_argument("--resume", action="store_true", help="Restore the latest completed epoch and optimizer.")
+    parser.add_argument("--model", choices=MODEL_NAMES, default="resnet18")
     args = parser.parse_args()
     try:
         device = resolve_device(args.device)
     except ValueError as error:
         parser.error(str(error))
     validation = fit_classifier(
-        args.dataset, args.checkpoint, epochs=args.epochs, robust=args.robust, device=device, resume=args.resume
+        args.dataset,
+        args.checkpoint,
+        epochs=args.epochs,
+        robust=args.robust,
+        device=device,
+        resume=args.resume,
+        model_name=args.model,
     )
     metrics = {"labels": LABELS, "robust_augmentation": args.robust, "validation": validation}
     if args.test:
-        model = load_classifier(args.checkpoint).model.to(device)
+        model = load_classifier(args.checkpoint, model_name=args.model).model.to(device)
         test = load_split(args.dataset / "test", IMAGE_TO_TENSOR)
         metrics["test"] = evaluate(model, DataLoader(test, batch_size=BATCH_SIZE), device=device)
     args.metrics.parent.mkdir(parents=True, exist_ok=True)

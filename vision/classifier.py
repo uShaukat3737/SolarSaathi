@@ -5,9 +5,8 @@ from typing import BinaryIO
 from PIL import Image, ImageOps, UnidentifiedImageError
 import torch
 from torchvision import transforms
-from torchvision.models import resnet18
-
 from vision.dataset_prep import LABELS as DATASET_LABELS
+from vision.models import build_model
 
 LABELS = tuple(sorted(DATASET_LABELS.values()))
 IMAGE_SIZE = 128
@@ -43,7 +42,7 @@ class Classifier:
         return Prediction(LABELS[index.item()], confidence.item())
 
 
-def load_classifier(checkpoint: Path) -> Classifier:
-    model = resnet18(num_classes=len(LABELS))
+def load_classifier(checkpoint: Path, *, model_name: str = "resnet18") -> Classifier:
+    model = build_model(model_name, num_classes=len(LABELS), pretrained=False)
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     return Classifier(model)

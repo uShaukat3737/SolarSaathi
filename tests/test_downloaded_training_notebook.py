@@ -18,3 +18,7 @@ class DownloadedNotebookTest(unittest.TestCase):
         self.assertIn("DETECTION_ZIP.is_file()", code)
         self.assertIn("DETECTION_DIR", code)
         self.assertIn("[detection] ready:", code)
+        self.assertIn('"ultralytics"', code)
+        self.assertIn("train_yolo_detection", code)
+        self.assertIn("efficientnet_v2_s", code)
+        self.assertIn("mobilenet_v2", code)
