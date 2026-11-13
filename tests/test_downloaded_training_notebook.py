@@ -22,3 +22,10 @@ class DownloadedNotebookTest(unittest.TestCase):
         self.assertIn("train_yolo_detection", code)
         self.assertIn("efficientnet_v2_s", code)
         self.assertIn("mobilenet_v2", code)
+        headings = "\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"]
+            if cell["cell_type"] == "markdown"
+        )
+        self.assertIn("Reviewed pixel masks", headings)
+        self.assertIn("yolo_bbox2segment", code)
