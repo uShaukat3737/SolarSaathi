@@ -33,3 +33,5 @@ class DownloadedNotebookTest(unittest.TestCase):
         self.assertIn("train_classifier_benchmarks(epochs=12)", code)
         self.assertIn("CROSS_SPLIT_DUPLICATES", code)
         self.assertIn("Skipping exact duplicate", code)
+        self.assertIn("last.pt", code)
+        self.assertIn("resume=resume_training", code)
