@@ -28,4 +28,6 @@ class DownloadedNotebookTest(unittest.TestCase):
             if cell["cell_type"] == "markdown"
         )
         self.assertIn("Reviewed pixel masks", headings)
+        self.assertIn("Optional training runs", headings)
         self.assertIn("yolo_bbox2segment", code)
+        self.assertIn("train_classifier_benchmarks(epochs=12)", code)
