@@ -8,3 +8,8 @@
 - Next — Copy `best.pt` and `classifier.pt` into `checkpoints/`, then verify a real photo and inverter CSV in the same web session.
 - Done — Local setup on the RTX 3080: `.venv` (Python 3.13) reusing CUDA torch 2.11+cu128, all 27 tests pass. Colab artifacts moved into `runs/week-1/`, `checkpoints/classifier.pt`, `checkpoints/yolo_best.pt` and `data/archives/`. Added `vision.run_stages` (restartable, logged) and fsync in `atomic_save` for power-cut safety.
 - Blocked (fixed) — Colab: `ImportError: cannot import name '_Ink' from 'PIL._typing'` on `import ultralytics` after a Pillow upgrade; fixed by reinstalling Pillow and restarting the runtime. Local: Windows Application Control blocked the `opencv-python` DLL (`DLL load failed while importing cv2`); fixed with `opencv-python-headless`. Global Python 3.13 and another project's venv only have CPU torch.
+
+## 2026-11-24 (end of day)
+- Done — Reviewed Week 1 against the plan: Days 1-6 complete; Days 7-8 built as a stdlib web app (not Streamlit); `timm`/`pvlib`/Streamlit substitutions recorded in design-decisions. Docs synced (project-scope, design-decisions, README local section).
+- Blocked — Classifier macro F1 0.712 vs 0.85 target. Real photo + CSV end-to-end run not done. Hosted LLM path never run live. Customer outreach not started or recorded.
+- Next (tomorrow) — 1) `.\.venv\Scripts\python.exe -m vision.run_stages benchmarks` (3 models x 12 epochs; close Chrome/Steam/Discord first; after any power cut rerun the same command). 2) While it trains: real photo + inverter CSV through the web app. 3) Start outreach (questionnaire fallback). 4) Then wire YOLO (`checkpoints/yolo_best.pt`) into the app.

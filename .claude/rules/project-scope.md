@@ -42,12 +42,14 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 | GenAI | Curated knowledge base, retrieval, report builder, optional hosted LLM guidance selection | ✓ (hosted path untested live) |
 | App | Stdlib HTTPS web app + `report` CLI, upload flow, chart | ✓ |
 | Colab | Notebook with Drive checkpoints, GitHub/ZIP checkout, emergency export/restore | ✓ |
-| Detection | YOLOv8m detection stage, model switch (ResNet18 / EfficientNetV2-S / MobileNetV2), SAM mask-draft cell | In progress (branch `week-1-notebook-detection`) |
+| Detection | YOLOv8m trained and evaluated: held-out test mAP@50 0.954 / mAP@50-95 0.822 (no `bird_drop` in test split) | ✓ (not yet wired into the app) |
+| Local setup | RTX 3080 `.venv`, restartable logged runner `vision.run_stages`, fsynced checkpoints, Colab artifacts in `runs/week-1/` and `checkpoints/` | ✓ |
 
 ## Remaining Work
 
-- **Finish YOLO training** — stopped at epoch 95/100 (Colab GPU quota). Resume from `last.pt`, record held-out test mAP@50 / mAP@50-95 and per-class results (watch `bird_drop`).
 - **Wire YOLO into the app** — load `best.pt` once, return panel/defect boxes + confidence, compute approximate affected area (defect box ÷ panel box), show in report; tests for missing model, no detections, multiple defects.
 - **Classifier benchmark** — `train_classifier_benchmarks(epochs=12)` (ResNet18 vs EfficientNetV2-S vs MobileNetV2) not yet reported.
 - Reviewed pixel masks (SAM drafts + manual review) — only if precise coverage is needed.
 - Plan items not started: Grad-CAM, photo quality checks, Urdu, `verify.py` faithfulness audit, domain-shift eval on CC rooftop photos, India generation-data eval, write-up and demo scenarios.
+- **Week 1 leftovers** — real end-to-end run (real panel photo + real inverter CSV in one web session, the Day 8 "done when"); live hosted-LLM report check, or record that the local fallback ships; customer-validation outreach (5–8 owners, 2 installers; nothing recorded yet, fallback is a short questionnaire); optional glare augmentation if the classifier is retrained.
+- **Classifier at 0.712 macro F1** vs the 0.85 target — run `python -m vision.run_stages benchmarks` locally, then a panel-grouped re-split; report honestly if still below.

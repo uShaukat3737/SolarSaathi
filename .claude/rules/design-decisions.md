@@ -68,6 +68,30 @@ The plan said Streamlit; the app was built on Python's standard-library server (
 
 ---
 
+## Plan substitutions: torchvision, NOCT model, stdlib web app
+
+The plan named `timm`, `pvlib` and Streamlit. The build uses torchvision ResNet-18 (plus EfficientNetV2-S / MobileNetV2 for the benchmark), a self-written NOCT cell-temperature yield model, and a stdlib HTTPS app. Reason: fewer approved dependencies and nothing extra to install. Cost: no `pvlib` plane-of-array transposition (tilt/azimuth handled by the simple model). State this limitation in the write-up.
+
+---
+
+## Resume YOLO with `resume=True`, never rerun `train_yolo_detection`
+
+`train_yolo_detection` always starts from `yolov8m.pt` into a new `detect2` folder. A cut-off run is finished with `YOLO(last.pt).train(resume=True)` after `prepare_yolo_detection()` rebuilds `data.yaml`, then `YOLO(best.pt).val(split="test")`. Run 2 was finished this way on 2026-11-24. Select on validation; the test split was evaluated once.
+
+---
+
+## Local training must survive power cuts
+
+The machine may lose power. `atomic_save` writes a temp file, fsyncs, then replaces, so a checkpoint is never half-written. `vision.run_stages` skips finished stages, adds `--resume` when a `.state.pt` exists, and appends fsynced timestamped lines to `runs/week-1/<stage>.log`; re-running the same command after a cut continues from the last completed epoch. Known gap: `ultralytics` writes `last.pt` itself (not atomic), so a local YOLO retrain should set `save_period` to keep copies.
+
+---
+
+## Local environment reuses the shared CUDA torch
+
+`.venv` (Python 3.13) links CUDA torch 2.11+cu128 from `C:\Users\PC\Documents\Codex\vision-env` through a `.pth` file; project packages go in `.venv` only. `opencv-python-headless` is used because Windows Application Control blocks the regular `opencv-python` DLL. Global Python 3.12 has no torch; the other global/venv torch builds are CPU-only.
+
+---
+
 ## Datasets considered and rejected
 
 | Dataset | Why rejected |

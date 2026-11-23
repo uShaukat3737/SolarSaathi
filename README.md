@@ -10,6 +10,17 @@ Run **Setup**, **Check out source**, **Prepare data**, **Training functions**, a
 
 The downloaded Kaggle release had 1,574 files. The preprocessing run excluded electrical-damage and snow-covered photos and removed 531 perceptual duplicates with a four-bit threshold. The split report contains the retained class counts and uses test, validation, then training priority. The data and checkpoints are stored locally. [Kaggle data card](https://www.kaggle.com/datasets/alicjalena/pv-panel-defect-dataset) · [Split report](eval/results/dataset_split.json)
 
+## Train locally (RTX 3080, Windows)
+
+Use `.venv` (Python 3.13, CUDA torch); `.claude/skills/commands.md` explains how it is built. Training is restartable after a power cut: run the same command again.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m vision.run_stages benchmarks
+```
+
+Logs and checkpoints go to `runs/week-1/` (gitignored). The app reads `checkpoints/classifier.pt` and `checkpoints/yolo_best.pt`.
+
 ## Run the app
 
 The browser app, CSV analysis, and sample report use Python’s standard library. Photo inference uses a Colab checkpoint, PyTorch, torchvision, and the approved packages in `requirements.txt`. The local sample works with Python alone.
