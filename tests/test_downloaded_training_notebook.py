@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 
-NOTEBOOK = Path("/Users/Salsa-Suace/Downloads/train_classifier (1).ipynb")
+NOTEBOOK = Path(__file__).resolve().parents[1] / "notebooks" / "train_classifier.ipynb"
 
 
 class DownloadedNotebookTest(unittest.TestCase):

@@ -11,7 +11,9 @@ class ColabNotebookTest(unittest.TestCase):
         code = "\n".join("".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code")
         compile(code, str(path), "exec")
         self.assertIn('"--device", "cuda"', code)
-        self.assertEqual(code.count('"--test"'), 1)
+        # final classifier run plus the backbone benchmark; the baseline never touches test
+        self.assertEqual(code.count('"--test"'), 2)
+        self.assertIn('train_stage("baseline", 5)', code)
         self.assertIn('"--robust", "--test"', code)
         self.assertIn('/content/drive/MyDrive/', code)
         self.assertIn('files.download', code)
@@ -24,6 +26,8 @@ class ColabNotebookTest(unittest.TestCase):
         cells = {cell["id"]: "".join(cell["source"]) for cell in notebook["cells"]}
         self.assertIn("/content/drive/MyDrive/solarSathi", cells["setup"])
         self.assertIn('DRIVE_PROJECT / "archive.zip"', cells["setup"])
-        self.assertIn('userdata.get("SOLARSAATHI_GITHUB_TOKEN")', cells["checkout"])
-        self.assertIn('"pull", "--ff-only"', cells["checkout"])
-        self.assertIn('"clone", "--branch"', cells["checkout"])
+        # colab renames cell ids on save, so find the checkout cell by its content
+        checkout = next(source for source in cells.values() if "SOURCE_MODE" in source)
+        self.assertIn('userdata.get("SOLARSAATHI_GITHUB_TOKEN")', checkout)
+        self.assertIn('"pull", "--ff-only"', checkout)
+        self.assertIn('"clone", "--branch"', checkout)
