@@ -1,6 +1,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 
 class TrainingStateTest(unittest.TestCase):
@@ -32,3 +33,15 @@ class TrainingStateTest(unittest.TestCase):
             self.assertEqual(len(replacement_optimizer.state), 2)
             self.assertTrue(torch.equal(torch.rand(2), expected_random))
             self.assertTrue(torch.equal(torch.load(checkpoint, weights_only=True)["weight"], best_model["weight"]))
+
+    def test_atomic_save_flushes_to_disk_before_replacing(self):
+        import torch
+
+        from vision import training_state
+
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "classifier.pt"
+            with mock.patch.object(training_state.os, "fsync") as fsync:
+                training_state.atomic_save({"weight": torch.ones(2)}, target)
+            fsync.assert_called_once()
+            self.assertEqual([path.name for path in Path(directory).iterdir()], ["classifier.pt"])
