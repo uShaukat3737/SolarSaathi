@@ -39,7 +39,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, sample run, chart, security headers, escaped output |
 | **app/__main__.py** | `serve` and `report` subcommands |
 
-## Colab notebook (live copy `~/Downloads/train_classifier (1).ipynb`, 18 cells)
+## Colab notebook (`notebooks/train_classifier.ipynb`, 18 cells)
 
 | Cell | Purpose |
 |---|---|

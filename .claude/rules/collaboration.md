@@ -17,7 +17,7 @@ The user runs the notebook **step by step, not Run all**, and pastes Colab outpu
 - Notebook code needs **comments and visible logging** (`print(f"[detection] ...", flush=True)`, `[yolo]`, etc.) so a failure names the step.
 - Keep expensive jobs (YOLO, SAM, benchmarks) **commented out** in the "Optional training runs" cell so Run all never starts them.
 - When the user pastes metrics, interpret them and give the next concrete action (extend? keep checkpoint? which number to report?).
-- If you edit the notebook, keep both copies in mind: the live one is `~/Downloads/train_classifier (1).ipynb`, the repo copy is `notebooks/train_classifier.ipynb` (older — they have drifted).
+- The notebook lives in the repo at `notebooks/train_classifier.ipynb`. Edit it there and push; Colab pulls the branch or opens it from GitHub.
 
 ## Data
 

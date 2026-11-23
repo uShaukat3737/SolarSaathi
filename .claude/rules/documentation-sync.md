@@ -11,7 +11,7 @@ After implementing any day/milestone or significant feature, update all document
 5. **Experiments** (`.claude/common/experiments.md`) — datasets used, run settings, metrics, what was kept
 6. **Project scope** (`.claude/rules/project-scope.md`) — move items from Remaining to Completed
 7. **requirements.txt** — confirm nothing was added without approval
-8. **Notebook** — repo copy `notebooks/train_classifier.ipynb` and the live Downloads copy agree, or the drift is noted
+8. **Notebook** — `notebooks/train_classifier.ipynb` is the single copy; re-download from Colab and commit after editing there
 
 ## Sync Checklist
 
@@ -22,7 +22,7 @@ After implementing any day/milestone or significant feature, update all document
 - [ ] experiments.md has the new numbers (validation and held-out test kept apart)
 - [ ] project-scope.md status tables updated
 - [ ] requirements.txt checked
-- [ ] notebook copies in sync
+- [ ] notebook committed
 
 ## Why This Matters
 

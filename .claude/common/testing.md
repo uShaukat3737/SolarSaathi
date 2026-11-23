@@ -10,7 +10,7 @@ python3 -B -m unittest discover -s tests -v
 
 `test_classifier`, `test_dataset_prep`, `test_training`, `test_training_state` import `torch`/`PIL`. With bare system Python they error with `ModuleNotFoundError` (5 errors out of 22 as of 2026-11-23). Install `requirements.txt` plus torch/torchvision into a `.venv` to run them. Report these as environment errors, not regressions.
 
-`tests/test_downloaded_training_notebook.py` reads the **live notebook at `~/Downloads/train_classifier (1).ipynb`**. It only passes on this Mac. Notebook tests check that cells contain required code (paths, logging, resume, duplicate quarantine, headings), since Colab itself can't run in CI.
+`tests/test_colab_notebook.py` and `tests/test_downloaded_training_notebook.py` read `notebooks/train_classifier.ipynb`. They check that cells contain required code (paths, logging, resume, duplicate quarantine, headings), since Colab itself can't run in CI.
 
 ---
 
