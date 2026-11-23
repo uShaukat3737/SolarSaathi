@@ -6,3 +6,6 @@ __pycache__/
 /checkpoints/
 .claude/settings.local.json
 .DS_Store
+/runs/
+/data/archives/
+/.venv/

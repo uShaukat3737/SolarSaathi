@@ -47,9 +47,22 @@ Main weakness: physical damage confused with bird droppings. Preliminary — sam
 
 Data: `panel solar.v1i.coco.zip`, classes `panel`, `bird_drop`, `cracked`, `dusty`; 1 exact train/test duplicate quarantined → train 4,546 / val 1,299 / test 647 images. Settings: `yolov8m.pt`, imgsz 640, up to 100 epochs, patience 20, mosaic 1.0.
 
-Stopped at epoch 95/100 (GPU quota). Epoch 95 validation: **mAP@50 0.919, mAP@50-95 0.782, P 0.894, R 0.901**.
+Stopped at epoch 95/100 (GPU quota); resumed from `last.pt` on 2026-11-24 and finished epochs 97-100 (`YOLO(last).train(resume=True)`; note `train_yolo_detection` itself has no resume logic).
 
-**Pending:** resume to 100, held-out test mAP@50 / mAP@50-95, per-class results (especially `bird_drop`).
+Final validation (`best.pt`, 1,299 images): **mAP@50 0.936, mAP@50-95 0.794, P 0.893, R 0.912**.
+
+**Held-out test (`best.pt`, 647 images): mAP@50 0.9537, mAP@50-95 0.8219, P 0.934, R 0.915.**
+
+| Class | Test images | Test instances | mAP@50 | mAP@50-95 |
+|---|---:|---:|---:|---:|
+| panel | 523 | 614 | 0.989 | 0.936 |
+| cracked | 370 | 942 | 0.926 | 0.743 |
+| dusty | 16 | 32 | 0.946 | 0.787 |
+| bird_drop | 0 | 0 | not measured | not measured |
+
+Validation per class: panel 0.992, dusty 0.988, cracked 0.942, **bird_drop 0.821** (only 3 images / 24 instances).
+
+**Caveat:** the test split has no `bird_drop` instances, so the headline test mAP covers 3 of 4 classes and `bird_drop` is only weakly validated (24 val instances). `dusty` has just 32 test instances. Report these limits honestly. Weights: `runs/week-1/yolo/detect/weights/best.pt` on Drive.
 
 ## Pending runs
 

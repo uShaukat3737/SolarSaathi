@@ -13,7 +13,19 @@ python3 -B -m unittest tests.test_anomaly -v          # single module
 python3 -m vision.dataset_prep data/raw data/processed eval/results/dataset_split.json   # --max-distance 4
 ```
 
-## Training (Colab GPU only — the notebook calls these)
+## Local environment (Windows, RTX 3080)
+
+`.venv` is Python 3.13. CUDA torch/torchvision are reused from `C:\Users\PC\Documents\Codex\vision-env` through a `.pth` file in `.venv\Lib\site-packages`; project packages (Pillow 12.3.0, ImageHash, ultralytics, pandas, opencv-python-headless) are installed in `.venv` only. Use `.\.venv\Scripts\python.exe`; plain `python` is 3.12 without torch.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m vision.run_stages benchmarks   # restartable: re-run the same command after a power cut
+.\.venv\Scripts\python.exe -m vision.run_stages week1        # baseline + robust (already complete locally)
+```
+
+`vision.run_stages` skips finished stages, adds `--resume` when a `.state.pt` exists, and appends fsynced, timestamped lines to `runs/week-1/<stage>.log`. `atomic_save` fsyncs before replacing, so a power cut cannot leave a half-written checkpoint. Local run artifacts live in `runs/week-1/` (gitignored); the app reads `checkpoints/classifier.pt` and `checkpoints/yolo_best.pt`.
+
+## Training (Colab GPU — the notebook calls these)
 
 ```bash
 python -u -m vision.train <processed> <out>/classifier.pt <out>/classifier.json \
