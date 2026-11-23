@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -9,6 +10,8 @@ def atomic_save(value: dict, path: Path) -> None:
         temporary = Path(stream.name)
         try:
             torch.save(value, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
             stream.close()
             temporary.replace(path)
         finally:
