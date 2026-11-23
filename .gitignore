@@ -4,3 +4,5 @@ __pycache__/
 /data/processed/
 /data/cache/
 /checkpoints/
+.claude/settings.local.json
+.DS_Store

@@ -1,0 +1,87 @@
+# Design Decisions & Rationale
+
+These are load-bearing decisions. Do not change them without understanding the rationale.
+
+---
+
+## Four user-facing labels; electrical-damage and snow dropped
+
+The Kaggle PV Panel Defect set has six classes. The app uses **Clean, Dusty, Bird droppings, Physical damage**. Snow is irrelevant to most of Pakistan, and "electrical damage" in an RGB photo only means visible burn marks — the output-gap check covers real electrical faults. 487 images were excluded. The detector uses the same idea: `panel`, `bird_drop`, `cracked`, `dusty` only (rare classes drag mAP down).
+
+---
+
+## Perceptual-hash deduplication with split priority test → val → train
+
+The Kaggle set is a compilation built from the ~900-image Afroz "Solar Panel Images Clean and Faulty" set plus web scrapes, so near-duplicates were everywhere. ImageHash with a **4-bit threshold** removed **531** duplicates (1,574 → 556 images). When a duplicate crosses splits, the test copy is kept first, then validation; the training copy is dropped. Consequence: only **13 physical-damage images remain in training** — the main reason damage recall is weak.
+
+> **Caveat:** visual review later found different *views of the same panel* across train and test, which hashing does not catch. The 71% test accuracy is a **preliminary** estimate. A panel-grouped split is the fix.
+
+---
+
+## Detector duplicates: exact SHA-256 check, quarantine instead of crash
+
+`panel solar.v1i.coco.zip` contained an exact train/test duplicate. The first version raised `ValueError`; the user wanted to keep going. The detection-check cell now keeps the first copy (train), moves later copies to `quarantined_duplicates/`, removes their COCO annotations, and logs the count. The Drive ZIP is never modified. Near-duplicates and Roboflow augmented copies may still leak — treat validation mAP as optimistic.
+
+---
+
+## All training runs on Google Colab, never locally
+
+The Mac is an M1 with 8 GB RAM and little free disk — too slow for training. Local work is dataset prep, unit tests and CPU inference. Colab writes checkpoints, logs and metrics to Google Drive after every epoch so a disconnect or GPU-quota cutoff loses nothing.
+
+---
+
+## Resumable training everywhere
+
+- Classifier: per-epoch `*.state.pt` (model, optimizer, RNG, history) written atomically by `vision/training_state.py`; `--resume` continues from the last completed epoch.
+- YOLO: `train_yolo_detection()` resumes from `runs/.../yolo/detect/weights/last.pt` with Ultralytics `resume=True`. This saved the 100-epoch run when the GPU quota ran out at epoch 95.
+- Emergency cells zip `RUN_DIR` for download and restore it into a fresh runtime.
+
+---
+
+## Colab source checkout: private GitHub with ZIP fallback
+
+The notebook clones/pulls the private repo using the Colab secret `SOLARSAATHI_GITHUB_TOKEN` (read-only Contents). Colab's secret service has timed out mid-session, so `SOURCE_MODE = "zip"` with a repo ZIP in Drive is the fallback.
+
+---
+
+## Checkpoint selection by validation macro F1 **and** physical-damage recall
+
+Extending ResNet-18 from 8 to 12 epochs dropped validation macro F1 0.7015 → 0.6215 and damage recall 50% → 25%. Epoch 8 stays the demo checkpoint. Overall F1 alone can hide damage misses, so both numbers decide. The test split is used once, for reporting — never for picking a model.
+
+---
+
+## YOLO detection, not segmentation
+
+The downloaded COCO exports are almost entirely bounding boxes (614 non-empty masks, none for bird droppings). Ultralytics segmentation needs polygon masks. So: detect panel + defect boxes, estimate **affected area ≈ defect box area ÷ panel box area × 100**. True pixel coverage needs SAM-drafted masks that a human reviews in Roboflow/CVAT; test-split masks stay untouched until reviewed. Bounding boxes overestimate irregular shapes (dust, droppings) — say so in the report.
+
+---
+
+## Numbers come from code, never the LLM
+
+Every kWh and PKR figure is computed in `pvmodel/`. The hosted LLM (optional, `genai/hosted.py`) only selects among approved guidance passages; Python composes the final report. Patterns are labelled "possible", never "confirmed". The report recommends a technician for suspected electrical issues and never tells users to climb onto the roof.
+
+---
+
+## Stdlib HTTPS web app instead of Streamlit
+
+The plan said Streamlit; the app was built on Python's standard-library server (`app/web.py`) with no new dependency. It binds to loopback only, serves over TLS, sets security headers, caps form size, and escapes user text. Keep it stdlib unless the user approves a framework.
+
+---
+
+## Datasets considered and rejected
+
+| Dataset | Why rejected |
+|---|---|
+| SPHERE (Kaggle, 14.7 GB) | Grayscale **electroluminescence** images; its notebook's split leaks variants. Not phone RGB. |
+| SUPSI damaged PV cells | Lab close-ups of single cells, not whole panels |
+| Roboflow `solarpanel.v1i.coco` | All 146 `physical` images duplicated existing splits |
+| Roboflow "792-image" copies (FaultDetection, solar panel4, Solarpanels) | Derivatives of the same Afroz corpus |
+| InfraredSolarModules | Thermal 24×40 crops — future work only |
+
+Before recommending any new dataset: confirm it is ordinary RGB photos of whole panels, look at sample images, and check overlap with the archives already downloaded.
+
+---
+
+## Licensing
+
+The Kaggle photo set is **CC BY-NC-SA 4.0** (non-commercial). Fine for the course; a commercial launch would retrain on cleared photos. State it once in reports/write-ups — the user cares about performance, not commercial readiness.
