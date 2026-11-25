@@ -50,6 +50,6 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 ## Remaining Work
 
 - Reviewed pixel masks (SAM drafts + manual review) — only if precise coverage is needed.
-- Plan items not started: Urdu, strict four-class domain-shift evaluation on single-panel close-up RGB photos (no suitable licensed set found), India generation-data eval, write-up and demo recording.
+- Plan items not started: Urdu, strict four-class domain-shift evaluation on single-panel close-up RGB photos (no suitable licensed set found), India generation-data eval (dataset not downloaded), 10-case retrieval relevance audit, manual phone/laptop browser check, write-up and demo recording.
 - **Week 1 external follow-up** — hosted-LLM live check requires provider credentials; customer interviews require respondents. The local fallback is documented in `docs/customer-validation-questionnaire.md` and the local end-to-end path is covered by `tests/test_week1_e2e.py`.
 - **Classifier below the 0.85 macro-F1 target** — the visual-grouped leakage check gives EfficientNetV2-S held-out macro F1 0.807 and physical-damage recall 0.667. The source has no panel IDs, so this is a documented visual-group proxy; report both the original and grouped estimates.
