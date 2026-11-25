@@ -48,11 +48,15 @@ The notebook clones/pulls the private repo using the Colab secret `SOLARSAATHI_G
 
 Extending ResNet-18 from 8 to 12 epochs dropped validation macro F1 0.7015 → 0.6215 and damage recall 50% → 25%. Epoch 8 stays the demo checkpoint. Overall F1 alone can hide damage misses, so both numbers decide. The test split is used once, for reporting — never for picking a model.
 
+## Fair backbone benchmark protocol
+
+Backbone comparisons use the same 224×224 input, split, robust augmentation, class weighting, optimizer, and 12-epoch budget. Each model trains its final feature stage plus the four-class classifier; freezing the entire feature extractor for EfficientNetV2-S and MobileNetV2 made the first benchmark unfairly favor ResNet18. The corrected run is saved under `runs/week-1/fair-benchmark/`.
+
 ---
 
 ## YOLO detection, not segmentation
 
-The downloaded COCO exports are almost entirely bounding boxes (614 non-empty masks, none for bird droppings). Ultralytics segmentation needs polygon masks. So: detect panel + defect boxes, estimate **affected area ≈ defect box area ÷ panel box area × 100**. True pixel coverage needs SAM-drafted masks that a human reviews in Roboflow/CVAT; test-split masks stay untouched until reviewed. Bounding boxes overestimate irregular shapes (dust, droppings) — say so in the report.
+The downloaded COCO exports are almost entirely bounding boxes (614 non-empty masks, none for bird droppings). Ultralytics segmentation needs polygon masks. So: detect panel + defect boxes, estimate **affected area ≈ defect box area ÷ panel box area × 100**. True pixel coverage needs SAM-drafted masks that a human reviews in Roboflow/CVAT; test-split masks stay untouched until reviewed. Bounding boxes overestimate irregular shapes (dust, droppings) — say so in the report. The app loads YOLO lazily and continues without detection when `checkpoints/yolo_best.pt` or Ultralytics is unavailable.
 
 ---
 

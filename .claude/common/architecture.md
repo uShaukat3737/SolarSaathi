@@ -3,8 +3,8 @@
 ## System Overview
 
 ```
-Phone photo ──► vision/classifier.py (ResNet-18, CPU) ──► label + confidence ─┐
-               (planned: YOLO best.pt → panel/defect boxes → affected area %)  │
+Phone photo ──► vision/classifier.py (EfficientNetV2-S, CPU) ──► label + confidence ─┐
+             └► vision/detection.py (optional YOLO) ──► boxes + affected area %     │
                                                                               ▼
 Inverter CSV ─► pvmodel/inverter_csv.py ─► daily kWh ─┐               app/analysis.py
 NASA POWER ───► pvmodel/nasa_power.py (disk cache) ─► │                     │
@@ -23,10 +23,12 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 |---|---|
 | **vision/dataset_prep.py** | Maps 6 Kaggle classes → 4 labels, drops snow/electrical, perceptual-hash dedup (4-bit, test→val→train priority), writes `eval/results/dataset_split.json` |
 | **vision/dataset_dedup.py** | Cross-split duplicate finder |
+| **vision/grouped_split.py** | Visual-group proxy split using frozen ImageNet embeddings; records the no-panel-ID limitation |
+| **vision/detection.py** | Optional YOLO panel/defect boxes and bounding-box affected-area estimate |
 | **vision/models.py** | `build_model()` for `resnet18`, `efficientnet_v2_s`, `mobilenet_v2` (ImageNet weights) |
 | **vision/train.py** | Fine-tuning CLI: `--epochs --device --robust --test --resume --model`; records per-epoch validation macro F1, per-class P/R, confusion matrix |
 | **vision/training_state.py** | Atomic per-epoch save/restore of model, optimizer, RNG, history |
-| **vision/classifier.py** | CPU inference: `load_classifier(checkpoint)` → `Prediction(label, confidence)`; 128 px input |
+| **vision/classifier.py** | CPU inference: `load_classifier(checkpoint)` → `Prediction(label, confidence)`; 224 px input |
 | **pvmodel/nasa_power.py** | Hourly irradiance/temperature client; HTTPS-only, size/time limits, cache under `data/cache/nasa`; URL from `SOLARSAATHI_NASA_POWER_URL` |
 | **pvmodel/expected_yield.py** | POA transposition + NOCT cell temperature; γ = −0.4 %/°C, η_system = 0.82; Pakistan time |
 | **pvmodel/inverter_csv.py** | Flexible headers/delimiters, daily or interval kWh, clear errors |
@@ -71,7 +73,7 @@ MyDrive/solarSathi/            (some cells say solarSaathi — verify)
 
 | Path | Notes |
 |---|---|
-| `checkpoints/classifier.pt` | Put the epoch-8 Colab checkpoint here for photo inference (gitignored) |
+| `checkpoints/classifier.pt` | Corrected EfficientNetV2-S production checkpoint for photo inference (gitignored) |
 | `data/raw`, `data/processed`, `data/cache` | Local data (gitignored) |
 | `eval/results/dataset_split.json` | Split report (counts before/after dedup) |
 | `LOG.md` | Done / Blocked / Next |

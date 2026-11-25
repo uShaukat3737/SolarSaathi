@@ -13,6 +13,7 @@ from pvmodel.loss import LossEstimate, calculate_loss
 
 if TYPE_CHECKING:
     from vision.classifier import Prediction
+    from vision.detection import DetectionSummary
 
 HOURS_PER_DAY = 24
 
@@ -24,6 +25,7 @@ class Analysis:
     loss: LossEstimate
     report: MaintenanceReport
     missing_weather_days: tuple[date, ...]
+    detection: DetectionSummary | None = None
 
 
 def summarize(
@@ -34,12 +36,13 @@ def summarize(
     prediction: Prediction | None = None,
     select: Callable[[dict], list[str]] | None = None,
     missing_weather_days: tuple[date, ...] = (),
+    detection: DetectionSummary | None = None,
 ) -> Analysis:
     assessment = assess_pattern(days)
     loss = calculate_loss(days, assessment, tariff=tariff, cleaning_cost=cleaning_cost)
     label, confidence = (prediction.label, prediction.confidence) if prediction else (None, None)
     report = build_report(assessment, loss, label=label, confidence=confidence, select=select)
-    return Analysis(days, assessment, loss, report, missing_weather_days)
+    return Analysis(days, assessment, loss, report, missing_weather_days, detection)
 
 
 def analyze_output(
@@ -51,6 +54,7 @@ def analyze_output(
     cleaning_cost: Decimal | None,
     prediction: Prediction | None = None,
     select: Callable[[dict], list[str]] | None = None,
+    detection: DetectionSummary | None = None,
 ) -> Analysis:
     weather_by_day: dict[date, dict[int, WeatherHour]] = defaultdict(dict)
     for reading in weather:
@@ -68,5 +72,5 @@ def analyze_output(
         days.append(DailyOutput(day, actual_kwh, expected, clarity))
     return summarize(
         days, tariff=tariff, cleaning_cost=cleaning_cost, prediction=prediction, select=select,
-        missing_weather_days=tuple(missing),
+        missing_weather_days=tuple(missing), detection=detection,
     )

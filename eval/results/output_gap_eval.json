@@ -1,0 +1,3562 @@
+{
+  "repetitions": 100,
+  "cases": {
+    "soiling": {
+      "runs": 100,
+      "correct": 100,
+      "detection_rate": 1.0,
+      "false_alarm_rate": null,
+      "outage_count_distribution": [
+        0
+      ]
+    },
+    "step": {
+      "runs": 100,
+      "correct": 100,
+      "detection_rate": 1.0,
+      "false_alarm_rate": null,
+      "outage_count_distribution": [
+        0
+      ]
+    },
+    "uniform": {
+      "runs": 100,
+      "correct": 100,
+      "detection_rate": 1.0,
+      "false_alarm_rate": null,
+      "outage_count_distribution": [
+        0
+      ]
+    },
+    "healthy": {
+      "runs": 100,
+      "correct": 100,
+      "detection_rate": 1.0,
+      "false_alarm_rate": 0.0,
+      "outage_count_distribution": [
+        0
+      ]
+    },
+    "outage": {
+      "runs": 100,
+      "correct": 100,
+      "detection_rate": 1.0,
+      "false_alarm_rate": 0.0,
+      "outage_count_distribution": [
+        2
+      ]
+    }
+  },
+  "details": {
+    "soiling": [
+      {
+        "seed": 0,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 1,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 2,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 3,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 4,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 5,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 6,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 7,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 8,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 9,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 10,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 11,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 12,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 13,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 14,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 15,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 16,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 17,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 18,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 19,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 20,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 21,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 22,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 23,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 24,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 25,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 26,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 27,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 28,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 29,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 30,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 31,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 32,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 33,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 34,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 35,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 36,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 37,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 38,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 39,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 40,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 41,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 42,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 43,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 44,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 45,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 46,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 47,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 48,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 49,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 50,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 51,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 52,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 53,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 54,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 55,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 56,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 57,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 58,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 59,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 60,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 61,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 62,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 63,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 64,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 65,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 66,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 67,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 68,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 69,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 70,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 71,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 72,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 73,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 74,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 75,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 76,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 77,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 78,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 79,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 80,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 81,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 82,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 83,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 84,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 85,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 86,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 87,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 88,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 89,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 90,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 91,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 92,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 93,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 94,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 95,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 96,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 97,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 98,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      },
+      {
+        "seed": 99,
+        "pattern": "possible_soiling",
+        "outage_days": 0,
+        "expected_pattern": "possible_soiling",
+        "correct": true
+      }
+    ],
+    "step": [
+      {
+        "seed": 0,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 1,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 2,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 3,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 4,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 5,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 6,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 7,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 8,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 9,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 10,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 11,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 12,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 13,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 14,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 15,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 16,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 17,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 18,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 19,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 20,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 21,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 22,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 23,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 24,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 25,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 26,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 27,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 28,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 29,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 30,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 31,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 32,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 33,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 34,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 35,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 36,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 37,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 38,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 39,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 40,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 41,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 42,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 43,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 44,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 45,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 46,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 47,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 48,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 49,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 50,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 51,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 52,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 53,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 54,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 55,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 56,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 57,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 58,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 59,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 60,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 61,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 62,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 63,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 64,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 65,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 66,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 67,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 68,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 69,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 70,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 71,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 72,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 73,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 74,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 75,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 76,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 77,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 78,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 79,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 80,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 81,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 82,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 83,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 84,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 85,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 86,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 87,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 88,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 89,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 90,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 91,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 92,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 93,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 94,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 95,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 96,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 97,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 98,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      },
+      {
+        "seed": 99,
+        "pattern": "possible_step_drop",
+        "outage_days": 0,
+        "expected_pattern": "possible_step_drop",
+        "correct": true
+      }
+    ],
+    "uniform": [
+      {
+        "seed": 0,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 1,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 2,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 3,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 4,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 5,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 6,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 7,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 8,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 9,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 10,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 11,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 12,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 13,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 14,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 15,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 16,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 17,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 18,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 19,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 20,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 21,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 22,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 23,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 24,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 25,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 26,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 27,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 28,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 29,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 30,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 31,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 32,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 33,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 34,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 35,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 36,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 37,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 38,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 39,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 40,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 41,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 42,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 43,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 44,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 45,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 46,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 47,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 48,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 49,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 50,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 51,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 52,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 53,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 54,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 55,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 56,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 57,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 58,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 59,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 60,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 61,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 62,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 63,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 64,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 65,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 66,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 67,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 68,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 69,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 70,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 71,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 72,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 73,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 74,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 75,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 76,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 77,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 78,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 79,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 80,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 81,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 82,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 83,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 84,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 85,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 86,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 87,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 88,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 89,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 90,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 91,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 92,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 93,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 94,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 95,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 96,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 97,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 98,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      },
+      {
+        "seed": 99,
+        "pattern": "possible_uniform_low",
+        "outage_days": 0,
+        "expected_pattern": "possible_uniform_low",
+        "correct": true
+      }
+    ],
+    "healthy": [
+      {
+        "seed": 0,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 1,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 2,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 3,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 4,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 5,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 6,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 7,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 8,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 9,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 10,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 11,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 12,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 13,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 14,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 15,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 16,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 17,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 18,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 19,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 20,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 21,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 22,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 23,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 24,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 25,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 26,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 27,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 28,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 29,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 30,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 31,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 32,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 33,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 34,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 35,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 36,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 37,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 38,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 39,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 40,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 41,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 42,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 43,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 44,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 45,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 46,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 47,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 48,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 49,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 50,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 51,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 52,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 53,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 54,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 55,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 56,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 57,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 58,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 59,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 60,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 61,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 62,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 63,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 64,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 65,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 66,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 67,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 68,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 69,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 70,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 71,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 72,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 73,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 74,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 75,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 76,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 77,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 78,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 79,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 80,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 81,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 82,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 83,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 84,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 85,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 86,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 87,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 88,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 89,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 90,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 91,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 92,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 93,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 94,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 95,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 96,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 97,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 98,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 99,
+        "pattern": "no_pattern",
+        "outage_days": 0,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      }
+    ],
+    "outage": [
+      {
+        "seed": 0,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 1,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 2,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 3,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 4,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 5,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 6,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 7,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 8,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 9,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 10,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 11,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 12,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 13,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 14,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 15,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 16,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 17,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 18,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 19,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 20,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 21,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 22,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 23,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 24,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 25,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 26,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 27,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 28,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 29,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 30,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 31,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 32,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 33,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 34,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 35,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 36,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 37,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 38,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 39,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 40,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 41,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 42,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 43,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 44,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 45,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 46,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 47,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 48,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 49,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 50,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 51,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 52,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 53,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 54,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 55,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 56,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 57,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 58,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 59,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 60,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 61,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 62,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 63,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 64,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 65,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 66,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 67,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 68,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 69,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 70,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 71,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 72,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 73,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 74,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 75,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 76,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 77,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 78,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 79,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 80,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 81,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 82,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 83,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 84,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 85,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 86,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 87,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 88,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 89,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 90,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 91,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 92,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 93,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 94,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 95,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 96,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 97,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 98,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      },
+      {
+        "seed": 99,
+        "pattern": "no_pattern",
+        "outage_days": 2,
+        "expected_pattern": "no_pattern",
+        "correct": true
+      }
+    ]
+  }
+}

@@ -19,7 +19,19 @@ Use `.venv` (Python 3.13, CUDA torch); `.claude/skills/commands.md` explains how
 .\.venv\Scripts\python.exe -m vision.run_stages benchmarks
 ```
 
-Logs and checkpoints go to `runs/week-1/` (gitignored). The app reads `checkpoints/classifier.pt` and `checkpoints/yolo_best.pt`.
+The fair benchmark uses 224×224 inputs and fine-tunes the final feature stage plus classifier for every backbone. Its results are stored under `runs/week-1/fair-benchmark/`. The app now uses the corrected EfficientNetV2-S checkpoint by default; pass `--model resnet18` or `--model mobilenet_v2` when using another compatible checkpoint.
+
+The leakage-reduced check uses `vision.grouped_split` to cluster visually similar images because the source has no panel IDs. Its EfficientNetV2-S held-out macro F1 is 0.807, so the 0.85 target is not claimed as robust.
+
+When `checkpoints/yolo_best.pt` and Ultralytics are available, photo reports also show detected panel/defect boxes and an approximate affected area based on bounding-box area. Detection is optional; classifier reports still work without the detector.
+
+Run the synthetic output-gap evaluation with `python -m eval.output_gap_eval`; results are written to `eval/results/output_gap_eval.json`.
+
+Run the numeric faithfulness audit with `python -m eval.faithfulness_eval`; it checks 150 generated reports against code-approved values and writes `eval/results/faithfulness_eval.json`.
+
+Generate the three Week 2 demos with `python -m eval.demo_scenarios`; outputs are saved to `eval/results/demo_scenarios.json`.
+
+Logs and checkpoints go to `runs/week-1/` (gitignored). The app reads `checkpoints/classifier.pt` as EfficientNetV2-S by default and `checkpoints/yolo_best.pt` for the future detector.
 
 ## Run the app
 
@@ -49,6 +61,8 @@ date,energy_kwh
 ```
 
 The local report ranks maintenance passages by the photo label and output pattern. To enable hosted guidance selection, configure `SOLARSAATHI_LLM_URL`, `SOLARSAATHI_LLM_MODEL`, and `SOLARSAATHI_LLM_API_KEY` in the runtime environment. The provider receives the report context and retrieved passages. Python calculates every figure and composes the final report from approved guidance. [Chat completions API example](https://console.groq.com/docs/api-reference)
+
+For a reproducible local integration check, use `data/examples/week1_inverter.csv` with a close-up panel image from `data/processed/test/`; the test suite exercises photo inference, cached NASA weather, CSV analysis, loss calculation, and report generation together. Customer-validation fallback questions are in `docs/customer-validation-questionnaire.md`.
 
 ## Verify
 

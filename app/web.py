@@ -77,7 +77,7 @@ def form_number(value: str, label: str, *, maximum: int) -> Decimal:
     return number
 
 
-def analyze_form(fields, files, weather, predict, select):
+def analyze_form(fields, files, weather, predict, detector, select):
     try:
         profile = PVProfile(
             float(fields["capacity"]), float(fields["latitude"]), float(fields["longitude"]),
@@ -100,17 +100,19 @@ def analyze_form(fields, files, weather, predict, select):
         raise ValueError("Photo analysis needs the classifier checkpoint from Colab.")
     prediction = predict(BytesIO(files["photo"])) if files.get("photo") else None
     if not files.get("csv"):
-        return summarize([], tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select), False
+        detection = detector.detect(BytesIO(files["photo"])) if files.get("photo") and detector is not None else None
+        return summarize([], tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select, detection=detection), False
     if weather is None:
         raise ValueError("Configure NASA POWER before analyzing inverter readings.")
     actual = parse_inverter_csv(files["csv"].decode("utf-8-sig"))
     if min(actual).year < MIN_WEATHER_YEAR:
         raise ValueError("Hourly weather is available for dates from 2001 onward.")
     hours = weather(profile.latitude, profile.longitude, min(actual) - timedelta(days=1), max(actual))
-    return analyze_output(actual, profile, hours, tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select), False
+    detection = detector.detect(BytesIO(files["photo"])) if files.get("photo") and detector is not None else None
+    return analyze_output(actual, profile, hours, tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select, detection=detection), False
 
 
-def create_app(*, weather=None, predict=None, select=None):
+def create_app(*, weather=None, predict=None, detector=None, select=None):
     def application(environ, start_response):
         path, method = environ.get("PATH_INFO", "/"), environ.get("REQUEST_METHOD", "GET")
         status, content_type = "200 OK", "text/html; charset=utf-8"
@@ -126,7 +128,7 @@ def create_app(*, weather=None, predict=None, select=None):
                         raise ValueError("Open the app directly before submitting a file.")
                     values, files = read_form(environ)
                     fields.update(values)
-                    analysis, sample = analyze_form(fields, files, weather, predict, select)
+                    analysis, sample = analyze_form(fields, files, weather, predict, detector, select)
                 except UnicodeError:
                     status, error = "400 Bad Request", "Save your inverter CSV as UTF-8 and upload it again."
                 except ValueError as failure:

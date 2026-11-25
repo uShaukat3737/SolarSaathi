@@ -52,6 +52,16 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     photo = ""
     if report.label is not None and report.confidence is not None:
         photo = f'<div class="metric"><span>Photo result</span><strong>{escape(report.label)}</strong><small>{report.confidence:.1%} confidence</small></div>'
+    detection = ""
+    if analysis.detection is not None:
+        panel = analysis.detection.panel
+        defects = analysis.detection.defects
+        if panel is None and not defects:
+            detection = '<p class="notice">No panel or visible defect boxes were detected.</p>'
+        else:
+            defect_text = ", ".join(f"{escape(item.class_name)} ({item.confidence:.1%})" for item in defects) or "none"
+            area = f" Approximate affected area: {analysis.detection.affected_area_pct:.2f}%." if analysis.detection.affected_area_pct is not None else " Affected area unavailable because no panel box was detected."
+            detection = f'<p class="notice">Detector: {len(defects)} possible defect(s): {defect_text}.{area} Bounding-box area is an estimate.</p>'
     loss = ""
     if analysis.loss.months:
         loss = f'<div class="metric"><span>Estimated loss over uploaded days</span><strong>PKR {report.loss_pkr:,.2f}</strong></div>'
@@ -71,6 +81,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         <h2 id="report-title">Maintenance report</h2>
         {sample_note}{missing}{outages}{pattern}
         <div class="metrics">{photo}{loss}</div>
+        {detection}
         <p class="recommendation">{escape(report.recommendation)}</p>
         <h3>Maintenance sources</h3><ul class="sources">{source_list}</ul>
       </section>

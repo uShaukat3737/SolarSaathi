@@ -1,0 +1,32 @@
+{
+  "dusty_panel": {
+    "scenario": "dusty_panel",
+    "expected_pattern": "Possible gradual soiling",
+    "detected_pattern": "possible_soiling",
+    "outage_days": [],
+    "loss_pkr": "2593.36",
+    "recommendation": "At the observed rate, the estimated loss could reach the cleaning cost in 29 days. Arrange professional cleaning if deposits are confirmed.",
+    "passed": true
+  },
+  "sudden_string_drop": {
+    "scenario": "sudden_string_drop",
+    "expected_pattern": "Possible sudden output drop",
+    "detected_pattern": "possible_step_drop",
+    "outage_days": [],
+    "loss_pkr": "3909.36",
+    "recommendation": "Contact a qualified solar technician for inspection. Keep clear of damaged panels and electrical equipment.",
+    "passed": true
+  },
+  "outage_ignored": {
+    "scenario": "outage_ignored",
+    "expected_pattern": "No clear output pattern",
+    "detected_pattern": "no_pattern",
+    "outage_days": [
+      "2025-06-16",
+      "2025-06-17"
+    ],
+    "loss_pkr": "0.00",
+    "recommendation": "Continue monitoring and review the inverter records if the shortfall persists.",
+    "passed": true
+  }
+}

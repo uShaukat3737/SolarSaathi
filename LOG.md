@@ -13,3 +13,43 @@
 - Done — Reviewed Week 1 against the plan: Days 1-6 complete; Days 7-8 built as a stdlib web app (not Streamlit); `timm`/`pvlib`/Streamlit substitutions recorded in design-decisions. Docs synced (project-scope, design-decisions, README local section).
 - Blocked — Classifier macro F1 0.712 vs 0.85 target. Real photo + CSV end-to-end run not done. Hosted LLM path never run live. Customer outreach not started or recorded.
 - Next (tomorrow) — 1) `.\.venv\Scripts\python.exe -m vision.run_stages benchmarks` (3 models x 12 epochs; close Chrome/Steam/Discord first; after any power cut rerun the same command). 2) While it trains: real photo + inverter CSV through the web app. 3) Start outreach (questionnaire fallback). 4) Then wire YOLO (`checkpoints/yolo_best.pt`) into the app.
+
+## 2026-11-24 (Week 1 closeout)
+- Done — Completed the local classifier benchmark. Best validation macro F1: ResNet18 0.7060 with 0.500 physical-damage recall; MobileNetV2 0.6080 / 0.300; EfficientNetV2-S 0.3909 / 0.075. Kept the epoch-8 ResNet checkpoint. Added a reproducible held-out-photo + inverter-CSV integration test using cached NASA weather; all tests pass. Local fallback guidance is confirmed as the shipping path when no hosted provider is configured. Added the customer-validation questionnaire fallback.
+- Blocked — Live hosted-LLM validation needs provider URL/model/key. Interviews need actual owner and installer respondents. The classifier remains below the 0.85 target; this is recorded rather than hidden.
+- Next — Week 2: panel-grouped classifier split, YOLO app wiring, output-gap evaluation, faithfulness audit, and demo scenarios.
+
+## 2026-11-24 (fair classifier benchmark)
+- Done — Corrected the backbone comparison: all models now use 224×224 inputs and train their final feature stage plus classifier under the same split, augmentation, class weighting, optimizer, and 12-epoch budget. EfficientNetV2-S led with validation macro F1 0.7958 / damage recall 0.825 and held-out test macro F1 0.8376; ResNet18 scored 0.7491 / 0.650 and 0.7334 test; MobileNetV2 scored 0.7288 / 0.475 and 0.8173 test. Added regression coverage for the fine-tuning policy.
+- Blocked — The EfficientNetV2-S result is below the 0.85 test target and has not yet replaced the production ResNet checkpoint; a panel-grouped split is still needed before promotion.
+- Next — Review/promote the corrected checkpoint only after the grouped split, then continue YOLO app wiring and Week 2 evaluation.
+
+## 2026-11-24 (production checkpoint)
+- Done — Promoted the corrected EfficientNetV2-S checkpoint to `checkpoints/classifier.pt`, made CLI/server loading model-aware with `--model`, verified a real photo-only CLI inference, and measured approximately 0.051 seconds per image on CPU. Full suite remains green at 29 tests.
+- Blocked — Grouped-split confirmation and hosted LLM/customer validation remain external or Week 2 work; the held-out test macro F1 is 0.8376, just below the 0.85 target.
+- Next — Week 2 starts with grouped-split confirmation, then YOLO app wiring and evaluation/faithfulness work.
+
+## 2026-11-24 (grouped-split confirmation)
+- Done — Built the visual-group proxy split with 520 groups and retrained EfficientNetV2-S. On 389 train / 83 validation / 84 test images, best validation macro F1 was 0.9401; held-out test macro F1 was 0.8066 and physical-damage recall 0.6667. The grouped test result is now the honest robustness estimate.
+- Blocked — The dataset has no true panel IDs, and the grouped test has only 9 physical-damage images. The 0.85 target is not met on this leakage-reduced estimate; the grouped checkpoint is not promoted.
+- Next — Start Week 2 with YOLO app wiring, output-gap evaluation, and faithfulness audit while reporting both split estimates and the grouping limitation.
+
+## 2026-11-25 (Week 2 — detector integration)
+- Done — Added optional YOLO inference to the app. It loads `checkpoints/yolo_best.pt` once, returns panel and defect boxes with confidence, estimates affected area from bounding boxes, and renders the result in CLI/web reports. Missing checkpoints, no detections, and multiple defects are covered by tests. Real CLI verification detected one panel and no defects on a held-out clean image.
+- Blocked — Detector bounding boxes overestimate irregular defect coverage, and `bird_drop` has no held-out test instances; report these limitations.
+- Next — Output-gap evaluation and report-faithfulness audit.
+
+## 2026-11-25 (Week 2 — output-gap evaluation)
+- Done — Added a reproducible 100-seed output-gap evaluation. Soiling, step-drop, and uniform-low detection were each 100%; healthy and outage false-alarm rates were both 0%. Outage runs correctly preserved two excluded zero-output days. Results are saved in `eval/results/output_gap_eval.json`.
+- Blocked — This validates the synthetic generator only; field/domain-shift evaluation is still pending.
+- Next — Implement the report faithfulness audit, then prepare Week 2 demo scenarios.
+
+## 2026-11-25 (Week 2 — faithfulness audit)
+- Done — Added `genai.verify` and audited 150 generated reports across 30 seeds and 5 scenarios. All 150 passed numeric faithfulness checks; tampered values are rejected. Results are saved in `eval/results/faithfulness_eval.json`.
+- Blocked — The audit covers generated structured reports and local code composition; live hosted-provider validation still needs credentials.
+- Next — Prepare the three Week 2 demo scenarios and run the final full test suite.
+
+## 2026-11-25 (Week 2 — demo scenarios)
+- Done — Added and ran three reproducible demos: dusty panel/gradual soiling, sudden string drop, and outage days correctly ignored. All passed; outputs are saved in `eval/results/demo_scenarios.json`.
+- Blocked — Customer photo/domain-shift validation and hosted LLM validation still require external inputs.
+- Next — Run the final full suite and begin domain-shift/photo-quality work if time allows.

@@ -7,7 +7,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 from vision.classifier import IMAGE_SIZE, IMAGE_TO_TENSOR, LABELS, load_classifier
-from vision.models import MODEL_NAMES, build_model as build_classifier_model
+from vision.models import MODEL_NAMES, build_model as build_classifier_model, fine_tune_modules
 from vision.training_state import atomic_save, restore_epoch, save_epoch
 
 SEED = 42
@@ -19,6 +19,15 @@ TRAINING_THREADS = 4
 def build_model(model_name: str, *, pretrained: bool) -> nn.Module:
     """Build a supported classifier with the SolarSaathi output size."""
     return build_classifier_model(model_name, num_classes=len(LABELS), pretrained=pretrained)
+
+
+def configure_fine_tuning(model_name: str, model: nn.Module) -> tuple[nn.Module, ...]:
+    """Freeze the shared backbone policy except final stage(s) and classifier."""
+    model.requires_grad_(False)
+    modules = fine_tune_modules(model_name, model)
+    for module in modules:
+        module.requires_grad_(True)
+    return modules
 
 
 def resolve_device(name: str) -> torch.device:
@@ -93,9 +102,7 @@ def fit_classifier(
     criterion = nn.CrossEntropyLoss(weight=(1 / counts.float().sqrt()).to(device))
 
     model = build_model(model_name, pretrained=not resume)
-    model.requires_grad_(False)
-    trainable_module = model.layer4 if model_name == "resnet18" else model.classifier
-    trainable_module.requires_grad_(True)
+    trainable_modules = configure_fine_tuning(model_name, model)
     model.to(device)
     optimizer = torch.optim.AdamW(filter(lambda parameter: parameter.requires_grad, model.parameters()), lr=LEARNING_RATE)
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -109,7 +116,8 @@ def fit_classifier(
     best_f1 = max((metrics["macro_f1"] for metrics in history), default=-1.0)
     for epoch in range(len(history), epochs):
         model.eval()
-        trainable_module.train()
+        for module in trainable_modules:
+            module.train()
         for images, truth in training_batches:
             optimizer.zero_grad()
             criterion(model(images.to(device)), truth.to(device)).backward()

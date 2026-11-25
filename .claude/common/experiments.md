@@ -66,6 +66,47 @@ Validation per class: panel 0.992, dusty 0.988, cracked 0.942, **bird_drop 0.821
 
 ## Pending runs
 
-- `train_classifier_benchmarks(epochs=12)` — ResNet18 vs EfficientNetV2-S vs MobileNetV2 on the same split; compare val macro F1, damage recall, params, CPU latency.
 - Panel-grouped re-split + rerun baseline (fairer test estimate).
 - SAM mask drafts → human review → YOLO segmentation (only if precise coverage is needed).
+
+## Run 6 — output-gap synthetic evaluation, 2026-11-25
+
+One hundred seeded runs per planted scenario are recorded in `eval/results/output_gap_eval.json`. Soiling, step-drop, and uniform-low detection each achieved **100% detection**. Healthy and outage runs each had **0% false alarms**; outage runs correctly retained two excluded zero-output days. This meets the ≥90% planted-fault target on the synthetic generator, not on field data.
+
+## Run 7 — report faithfulness audit, 2026-11-25
+
+`genai.verify` checked numeric report fields and numeric recommendation text against code-approved values across 150 generated reports (30 seeds × 5 scenarios): **150/150 passed**. Guidance text and ISO dates are excluded from numeric comparison; hosted-provider selection cannot alter figures because Python composes them.
+
+## Run 8 — Week 2 demo scenarios, 2026-11-25
+
+The reproducible demos in `eval/results/demo_scenarios.json` all passed: gradual soiling produced a cleaning recommendation and PKR loss, sudden output drop produced a technician recommendation, and two outage days were excluded from loss/fault classification.
+
+## Run 3 — initial local classifier benchmark, 2026-11-24 (diagnostic only)
+
+Same deduplicated split, robust augmentation, 12 epochs, CUDA server. Model selection remains based on validation macro F1 and physical-damage recall.
+
+| Backbone | Best validation macro F1 | Physical-damage recall | Decision |
+|---|---:|---:|---|
+| ResNet-18 | **0.7060** | **0.500** | Keep the existing ResNet-18 checkpoint |
+| MobileNetV2 | 0.6080 | 0.300 | Reject |
+| EfficientNetV2-S | 0.3909 | 0.075 | Reject |
+
+This run was not a fair architecture comparison: only ResNet18's final feature stage was trainable, while the other two backbones trained only their heads. It is retained as a diagnostic, not as evidence that the other architectures are worse.
+
+## Run 4 — corrected fair local classifier benchmark, 2026-11-24
+
+Same deduplicated split, 224×224 inputs, robust augmentation, class weighting, AdamW, and 12 epochs. Every backbone trained its final feature stage plus classifier. Results are from `runs/week-1/fair-benchmark/`.
+
+| Backbone | Best validation macro F1 | Validation physical-damage recall | Held-out test macro F1 | Test physical-damage recall | Decision |
+|---|---:|---:|---:|---:|---|
+| **EfficientNetV2-S** | **0.7958** | **0.825** | **0.8376** | **0.6667** | Best corrected benchmark |
+| ResNet-18 | 0.7491 | 0.650 | 0.7334 | 0.6000 | Baseline |
+| MobileNetV2 | 0.7288 | 0.475 | 0.8173 | 0.6000 | Smaller alternative; lower validation score |
+
+The corrected comparison shows that EfficientNetV2-S was previously penalized by the training protocol. It now leads validation and test macro F1, while the target 0.85 test macro F1 remains just out of reach. EfficientNetV2-S is promoted to the app checkpoint; CPU inference measured approximately 0.051 seconds per image on the server.
+
+## Run 5 — visual-grouped leakage check, 2026-11-24
+
+The source has no panel IDs, so `vision.grouped_split` used frozen ImageNet ResNet18 embeddings at cosine threshold 0.95 to form 520 visual groups, then assigned complete groups to 389 train / 83 validation / 84 test images. This is a proxy for same-panel grouping, not ground-truth metadata; report it with that limitation.
+
+EfficientNetV2-S was retrained with the corrected protocol on this split. Best validation macro F1 was **0.9401** with 100% physical-damage recall, but held-out test macro F1 was **0.8066** with **66.7% physical-damage recall** (9 damage images). The 0.85 target therefore does not hold on the leakage-reduced estimate. Do not promote this grouped checkpoint over the current production checkpoint; use the grouped result as the honest robustness number.

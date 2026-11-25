@@ -2,6 +2,7 @@ __pycache__/
 .venv/
 /data/raw/
 /data/processed/
+/data/processed-grouped/
 /data/cache/
 /checkpoints/
 .claude/settings.local.json

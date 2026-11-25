@@ -1,0 +1,32 @@
+{
+  "method": "ResNet18 ImageNet embedding connected components",
+  "threshold": 0.95,
+  "seed": 42,
+  "proxy_warning": "The source has no panel IDs; visual groups approximate same-panel views.",
+  "group_count": 520,
+  "split_sizes": {
+    "train": 389,
+    "val": 83,
+    "test": 84
+  },
+  "class_counts": {
+    "train": {
+      "Bird droppings": 89,
+      "Clean": 126,
+      "Dusty": 124,
+      "Physical damage": 50
+    },
+    "val": {
+      "Bird droppings": 23,
+      "Clean": 24,
+      "Dusty": 27,
+      "Physical damage": 9
+    },
+    "test": {
+      "Bird droppings": 18,
+      "Clean": 30,
+      "Dusty": 27,
+      "Physical damage": 9
+    }
+  }
+}

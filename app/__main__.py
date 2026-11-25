@@ -14,9 +14,12 @@ LOGGER = logging.getLogger(__name__)
 LOOPBACK = "127.0.0.1"
 DEFAULT_CHECKPOINT = Path("checkpoints/classifier.pt")
 DEFAULT_WEATHER_CACHE = Path("data/cache/nasa")
+DEFAULT_MODEL = "efficientnet_v2_s"
+MODEL_CHOICES = ("resnet18", "efficientnet_v2_s", "mobilenet_v2")
+DEFAULT_DETECTOR_CHECKPOINT = Path("checkpoints/yolo_best.pt")
 
 
-def configure_sources(checkpoint: Path):
+def configure_sources(checkpoint: Path, model_name: str = DEFAULT_MODEL, detector_checkpoint: Path = DEFAULT_DETECTOR_CHECKPOINT):
     endpoint = environ.get("SOLARSAATHI_NASA_POWER_URL")
     weather = NasaPowerClient(endpoint, DEFAULT_WEATHER_CACHE).weather_hours if endpoint else None
     hosted_url = environ.get("SOLARSAATHI_LLM_URL")
@@ -27,13 +30,21 @@ def configure_sources(checkpoint: Path):
     if checkpoint.is_file():
         from vision.classifier import load_classifier
 
-        predict = load_classifier(checkpoint).predict
-    return weather, predict, select
+        predict = load_classifier(checkpoint, model_name=model_name).predict
+    detector = None
+    if detector_checkpoint.is_file():
+        from vision.detection import load_detector
+
+        try:
+            detector = load_detector(detector_checkpoint)
+        except (FileNotFoundError, ImportError, RuntimeError, OSError) as error:
+            LOGGER.warning("Panel detector unavailable", extra={"reason_type": type(error).__name__})
+    return weather, predict, detector, select
 
 
 def serve(args) -> None:
-    weather, predict, select = configure_sources(args.checkpoint)
-    application = create_app(weather=weather, predict=predict, select=select)
+    weather, predict, detector, select = configure_sources(args.checkpoint, args.model, args.detector_checkpoint)
+    application = create_app(weather=weather, predict=predict, detector=detector, select=select)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(args.tls_cert, args.tls_key)
@@ -57,10 +68,10 @@ def print_report(args) -> None:
     files = {}
     if args.sample:
         fields["mode"] = "sample"
-        sources = (None, None, None)
+        sources = (None, None, None, None)
     else:
         files = {key: read_upload(path) for key, path in (("csv", args.csv), ("photo", args.photo)) if path}
-        sources = configure_sources(args.checkpoint)
+        sources = configure_sources(args.checkpoint, args.model, args.detector_checkpoint)
     analysis, sample = analyze_form(fields, files, *sources)
     report = analysis.report
     print(json.dumps({
@@ -78,6 +89,11 @@ def print_report(args) -> None:
         "recommendation": report.recommendation,
         "guidance_mode": report.guidance_mode,
         "sources": [{"id": item.id, "guidance": item.text, "url": item.source_url} for item in report.guidance],
+        "detector": {
+            "panel": report_detection.panel.class_name if (report_detection := analysis.detection) and report_detection.panel else None,
+            "defects": [item.class_name for item in report_detection.defects] if report_detection else [],
+            "affected_area_pct": round(report_detection.affected_area_pct, 2) if report_detection and report_detection.affected_area_pct is not None else None,
+        },
     }, indent=2, ensure_ascii=False))
 
 
@@ -89,11 +105,15 @@ def main(argv: list[str] | None = None) -> int:
     server.add_argument("--tls-cert", type=Path, required=True)
     server.add_argument("--tls-key", type=Path, required=True)
     server.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
+    server.add_argument("--model", choices=MODEL_CHOICES, default=DEFAULT_MODEL)
+    server.add_argument("--detector-checkpoint", type=Path, default=DEFAULT_DETECTOR_CHECKPOINT)
     report = commands.add_parser("report", help="Write a maintenance report as JSON.")
     report.add_argument("--sample", action="store_true")
     report.add_argument("--csv", type=Path)
     report.add_argument("--photo", type=Path)
     report.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
+    report.add_argument("--model", choices=MODEL_CHOICES, default=DEFAULT_MODEL)
+    report.add_argument("--detector-checkpoint", type=Path, default=DEFAULT_DETECTOR_CHECKPOINT)
     for key, value in DEFAULTS.items():
         report.add_argument(f"--{key.replace('_', '-')}", default=value)
     args = parser.parse_args(argv)

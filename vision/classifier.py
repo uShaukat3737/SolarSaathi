@@ -9,7 +9,7 @@ from vision.dataset_prep import LABELS as DATASET_LABELS
 from vision.models import build_model
 
 LABELS = tuple(sorted(DATASET_LABELS.values()))
-IMAGE_SIZE = 128
+IMAGE_SIZE = 224
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 IMAGE_TO_TENSOR = transforms.Compose([

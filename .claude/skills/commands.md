@@ -19,7 +19,9 @@ python3 -m vision.dataset_prep data/raw data/processed eval/results/dataset_spli
 
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests
-.\.venv\Scripts\python.exe -m vision.run_stages benchmarks   # restartable: re-run the same command after a power cut
+.\.venv\Scripts\python.exe -m vision.run_stages benchmarks --run-dir runs/week-1/fair-benchmark   # fair 224 px / final-stage benchmark
+.\.venv\Scripts\python.exe -m vision.grouped_split data/processed data/processed-grouped eval/results/dataset_grouped_split.json --threshold 0.95
+.\.venv\Scripts\python.exe -m vision.run_stages benchmarks --data data/processed-grouped --run-dir runs/week-2/grouped-benchmark --models efficientnet_v2_s
 .\.venv\Scripts\python.exe -m vision.run_stages week1        # baseline + robust (already complete locally)
 ```
 

@@ -42,14 +42,13 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 | GenAI | Curated knowledge base, retrieval, report builder, optional hosted LLM guidance selection | ✓ (hosted path untested live) |
 | App | Stdlib HTTPS web app + `report` CLI, upload flow, chart | ✓ |
 | Colab | Notebook with Drive checkpoints, GitHub/ZIP checkout, emergency export/restore | ✓ |
-| Detection | YOLOv8m trained and evaluated: held-out test mAP@50 0.954 / mAP@50-95 0.822 (no `bird_drop` in test split) | ✓ (not yet wired into the app) |
+| Detection | YOLOv8m trained/evaluated and wired into the app: held-out test mAP@50 0.954 / mAP@50-95 0.822 (no `bird_drop` in test split) | ✓ |
 | Local setup | RTX 3080 `.venv`, restartable logged runner `vision.run_stages`, fsynced checkpoints, Colab artifacts in `runs/week-1/` and `checkpoints/` | ✓ |
 
 ## Remaining Work
 
-- **Wire YOLO into the app** — load `best.pt` once, return panel/defect boxes + confidence, compute approximate affected area (defect box ÷ panel box), show in report; tests for missing model, no detections, multiple defects.
-- **Classifier benchmark** — `train_classifier_benchmarks(epochs=12)` (ResNet18 vs EfficientNetV2-S vs MobileNetV2) not yet reported.
+- **Classifier benchmark** — corrected locally with equal 224 px inputs and final-stage fine-tuning: EfficientNetV2-S 0.796 validation macro F1 / 0.825 damage recall and 0.838 held-out test macro F1; ResNet18 0.749 / 0.650 and 0.733 test; MobileNetV2 0.729 / 0.475 and 0.817 test. EfficientNetV2-S is promoted to the app checkpoint, pending grouped-split confirmation.
 - Reviewed pixel masks (SAM drafts + manual review) — only if precise coverage is needed.
-- Plan items not started: Grad-CAM, photo quality checks, Urdu, `verify.py` faithfulness audit, domain-shift eval on CC rooftop photos, India generation-data eval, write-up and demo scenarios.
-- **Week 1 leftovers** — real end-to-end run (real panel photo + real inverter CSV in one web session, the Day 8 "done when"); live hosted-LLM report check, or record that the local fallback ships; customer-validation outreach (5–8 owners, 2 installers; nothing recorded yet, fallback is a short questionnaire); optional glare augmentation if the classifier is retrained.
-- **Classifier at 0.712 macro F1** vs the 0.85 target — run `python -m vision.run_stages benchmarks` locally, then a panel-grouped re-split; report honestly if still below.
+- Plan items not started: Grad-CAM, photo quality checks, Urdu, domain-shift eval on CC rooftop photos, India generation-data eval, write-up and demo scenarios.
+- **Week 1 external follow-up** — hosted-LLM live check requires provider credentials; customer interviews require respondents. The local fallback is documented in `docs/customer-validation-questionnaire.md` and the local end-to-end path is covered by `tests/test_week1_e2e.py`.
+- **Classifier below the 0.85 macro-F1 target** — the visual-grouped leakage check gives EfficientNetV2-S held-out macro F1 0.807 and physical-damage recall 0.667. The source has no panel IDs, so this is a documented visual-group proxy; report both the original and grouped estimates.
