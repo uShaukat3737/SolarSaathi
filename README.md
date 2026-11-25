@@ -33,6 +33,8 @@ Run the numeric faithfulness audit with `python -m eval.faithfulness_eval`; it c
 
 Generate the three Week 2 demos with `python -m eval.demo_scenarios`; outputs are saved to `eval/results/demo_scenarios.json`.
 
+Evaluate a domain-shift photo set with `python -m eval.domain_shift path/to/manifest.json`. The manifest must list close-up RGB images with their 4-class label, HTTPS source, Creative Commons licence name, and licence URL. It writes `eval/results/domain_shift_eval.json`; a result is only report-ready at 20 or more images. The no-result status is recorded there until licensed images are available.
+
 Logs and checkpoints go to `runs/week-1/` (gitignored). The app reads `checkpoints/classifier.pt` as EfficientNetV2-S by default and `checkpoints/yolo_best.pt` for the future detector.
 
 ## Run the app

@@ -50,6 +50,6 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 
 - **Classifier benchmark** — corrected locally with equal 224 px inputs and final-stage fine-tuning: EfficientNetV2-S 0.796 validation macro F1 / 0.825 damage recall and 0.838 held-out test macro F1; ResNet18 0.749 / 0.650 and 0.733 test; MobileNetV2 0.729 / 0.475 and 0.817 test. EfficientNetV2-S is promoted to the app checkpoint, pending grouped-split confirmation.
 - Reviewed pixel masks (SAM drafts + manual review) — only if precise coverage is needed.
-- Plan items not started: Urdu, domain-shift eval on CC rooftop photos, India generation-data eval, write-up and demo recording.
+- Plan items not started: Urdu, domain-shift eval on CC rooftop photos (evaluator ready; licensed images pending), India generation-data eval, write-up and demo recording.
 - **Week 1 external follow-up** — hosted-LLM live check requires provider credentials; customer interviews require respondents. The local fallback is documented in `docs/customer-validation-questionnaire.md` and the local end-to-end path is covered by `tests/test_week1_e2e.py`.
 - **Classifier below the 0.85 macro-F1 target** — the visual-grouped leakage check gives EfficientNetV2-S held-out macro F1 0.807 and physical-damage recall 0.667. The source has no panel IDs, so this is a documented visual-group proxy; report both the original and grouped estimates.

@@ -58,3 +58,8 @@
 - Done — Polished mobile form/button/table behavior, added photo size and blur checks, and added a Grad-CAM PNG overlay for the classifier. Full suite passes at 40 tests.
 - Blocked — Visual browser verification, domain-shift data, hosted-provider credentials, and customer responses still require external work or user input.
 - Next — Complete the write-up, demo recording, and final submission; record external validation items as limitations.
+
+## 2026-11-25 (domain-shift evaluation setup)
+- Done — Added a licensed-manifest evaluator with macro F1, per-class metrics, confusion matrix, split-drop estimates, and provenance checks. Added a pending result file rather than fabricating a score.
+- Blocked — Wikimedia Commons collection failed through DNS/TLS/network transport and no licensed photo manifest is available yet.
+- Next — Resume with an owned/licensed 20-30 image manifest, run the evaluator, then continue the final write-up.

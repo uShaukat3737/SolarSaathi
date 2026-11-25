@@ -85,6 +85,10 @@ The reproducible demos in `eval/results/demo_scenarios.json` all passed: gradual
 
 Added a 224 x 224 minimum-size check and Laplacian variance blur check before classifier inference. Added Grad-CAM overlays using the last convolutional feature map for ResNet18, EfficientNetV2-S, and MobileNetV2 checkpoints. Mobile layouts keep the upload/actions usable and scroll wide output tables horizontally. The Grad-CAM and quality behavior are covered by 40 passing tests.
 
+## Run 10 — domain-shift evaluation setup, 2026-11-25
+
+Added a reproducible licensed-manifest evaluator. It verifies 4-class labels, Creative Commons provenance, source URLs, image files, accuracy, macro F1, per-class P/R/F1, confusion, and drops from both production-test and visual-grouped-test estimates. Wikimedia Commons collection is currently blocked by transport failure, so `eval/results/domain_shift_eval.json` remains pending and no fake domain-shift score is reported.
+
 ## Run 3 — initial local classifier benchmark, 2026-11-24 (diagnostic only)
 
 Same deduplicated split, robust augmentation, 12 epochs, CUDA server. Model selection remains based on validation macro F1 and physical-damage recall.
