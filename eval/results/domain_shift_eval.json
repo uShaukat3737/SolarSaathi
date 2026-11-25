@@ -2,10 +2,12 @@
   "status": "pending",
   "sample_size": 0,
   "ready_for_reporting": false,
-  "reason": "No licensed domain-shift manifest or downloaded images are currently available.",
+  "reason": "A complete four-class image set is not available. Openverse search found candidate clean, dusty, and physical-damage photos, but no suitable close-up bird-droppings panel photo.",
   "target": "20-30 close-up Creative Commons rooftop-panel photos",
   "limitations": [
-    "Wikimedia Commons collection was blocked by network transport failure.",
+    "Direct Wikimedia Commons requests are blocked, although the Openverse search API is reachable.",
+    "Candidate previews were visually screened but not accepted into an evaluation set.",
+    "Bird-droppings class coverage is required before reporting four-class macro F1.",
     "Do not use the Kaggle test split as a domain-shift estimate.",
     "License and source provenance must accompany every downloaded image."
   ]

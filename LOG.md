@@ -61,5 +61,5 @@
 
 ## 2026-11-25 (domain-shift evaluation setup)
 - Done — Added a licensed-manifest evaluator with macro F1, per-class metrics, confusion matrix, split-drop estimates, and provenance checks. Added a pending result file rather than fabricating a score.
-- Blocked — Wikimedia Commons collection failed through DNS/TLS/network transport and no licensed photo manifest is available yet.
-- Next — Resume with an owned/licensed 20-30 image manifest, run the evaluator, then continue the final write-up.
+- Blocked — Direct Wikimedia Commons requests are blocked. Openverse search is reachable and candidate previews were screened, but no suitable close-up bird-droppings photo was found for a complete four-class evaluation.
+- Next — Resume when a suitable licensed bird-droppings photo set is available; then run the evaluator and continue the final write-up.

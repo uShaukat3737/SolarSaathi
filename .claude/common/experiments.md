@@ -87,7 +87,7 @@ Added a 224 x 224 minimum-size check and Laplacian variance blur check before cl
 
 ## Run 10 — domain-shift evaluation setup, 2026-11-25
 
-Added a reproducible licensed-manifest evaluator. It verifies 4-class labels, Creative Commons provenance, source URLs, image files, accuracy, macro F1, per-class P/R/F1, confusion, and drops from both production-test and visual-grouped-test estimates. Wikimedia Commons collection is currently blocked by transport failure, so `eval/results/domain_shift_eval.json` remains pending and no fake domain-shift score is reported.
+Added a reproducible licensed-manifest evaluator. It verifies 4-class labels, Creative Commons provenance, source URLs, image files, accuracy, macro F1, per-class P/R/F1, confusion, and drops from both production-test and visual-grouped-test estimates. Direct Wikimedia Commons requests are blocked, but Openverse search works. Candidate previews showed possible Clean, Dusty, and Physical damage examples, but no suitable close-up Bird droppings example; evaluation remains pending rather than reporting an incomplete four-class score.
 
 ## Run 3 — initial local classifier benchmark, 2026-11-24 (diagnostic only)
 
