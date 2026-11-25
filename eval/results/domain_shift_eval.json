@@ -2,11 +2,73 @@
   "status": "pending",
   "sample_size": 0,
   "ready_for_reporting": false,
-  "reason": "A complete four-class image set is not available. Openverse search found candidate clean, dusty, and physical-damage photos, but no suitable close-up bird-droppings panel photo.",
+  "reason": "The strict four-class, single-panel close-up evaluation set is still unavailable. The separate rooftop-array bird-dropping stress test is recorded in eval/results/bird_drop_stress_test.json and does not satisfy this manifest's primary evaluation requirements.",
   "target": "20-30 close-up Creative Commons rooftop-panel photos",
+  "candidate_sources": [
+    {
+      "name": "Roboflow Panel Solar v1",
+      "url": "https://universe.roboflow.com/susan-ifblr/panel-solar-bw945",
+      "license": "CC BY 4.0",
+      "bird_dropping_images_by_split": {
+        "train": 6,
+        "valid": 3,
+        "test": 0
+      },
+      "distinct_scenes": 3,
+      "overlap_check": "No perceptual-hash matches at the project threshold of 4 against classifier raw images; nearest distance was 16.",
+      "assessment": "Visually screened; only three distinct scenes, with panel-on-floor/staged framing and visible annotation boxes baked into the images. Not suitable as clean evaluation inputs."
+    },
+    {
+      "name": "Roboflow bird droppings area on Panel",
+      "url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "version": "v5 (2024-04-10)",
+      "image_count": 219,
+      "split": {
+        "train": 219,
+        "valid": 0,
+        "test": 0
+      },
+      "preprocessing": "None",
+      "augmentation": "No export-time augmentation reported; filenames contain rotated variants in the source export.",
+      "preview_screening": "12 sample thumbnails had nearest perceptual-hash distances of 16-22 against classifier raw images; none matched at the project threshold of 4.",
+      "download_status": "Downloaded and screened; source files are stored under the gitignored data/raw/external directory.",
+      "annotated_positive_images": 216,
+      "unannotated_images_excluded": 3,
+      "source_groups": 20,
+      "derived_images_excluded": 196,
+      "phash_duplicates_removed": 0,
+      "stress_test": {
+        "sample_size": 20,
+        "bird_dropping_recall": 0.05,
+        "correct": 1,
+        "ready_for_reporting": false,
+        "reportability_reason": "Visual review suggests the source photos share one rooftop installation; independent panels or sites cannot be confirmed.",
+        "result_path": "eval/results/bird_drop_stress_test.json"
+      },
+      "assessment": "Used only as a descriptive rooftop-array bird-dropping stress test. Visual review suggests one shared rooftop installation; the sample is not considered independent or report-ready and does not support four-class macro F1."
+    },
+    {
+      "name": "Roboflow bird-droppings",
+      "url": "https://universe.roboflow.com/ankerush/bird-droppings-srivn",
+      "license": "CC BY 4.0",
+      "image_count": 154,
+      "preview_screening": "Across 12 sample thumbnails, 10 had exact perceptual-hash matches and one had distance 2 against classifier raw images.",
+      "assessment": "Rejected as an external source because the previews overlap the classifier dataset."
+    },
+    {
+      "name": "Roboflow Solar panels with bird droppings",
+      "url": "https://universe.roboflow.com/aiot-team-1/solar-panels-with-bird-droppings",
+      "license": "CC BY 4.0",
+      "image_count": 264,
+      "assessment": "Rejected because visually screened samples are thermal images, not ordinary RGB photos."
+    }
+  ],
   "limitations": [
     "Direct Wikimedia Commons requests are blocked, although the Openverse search API is reachable.",
-    "Candidate previews were visually screened but not accepted into an evaluation set.",
+    "Openverse and Flickr searches did not yield a suitable strict single-panel bird-droppings set.",
+    "The separate Panel Solar v1 bird-drop examples are repeated staged scenes with annotation overlays.",
+    "The 219-image rooftop-array source is a supplementary single-class test only; it does not satisfy the primary four-class close-up input requirement.",
     "Bird-droppings class coverage is required before reporting four-class macro F1.",
     "Do not use the Kaggle test split as a domain-shift estimate.",
     "License and source provenance must accompany every downloaded image."

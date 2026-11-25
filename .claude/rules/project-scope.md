@@ -36,7 +36,7 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 | Area | Work | Status |
 |---|---|---|
 | Data | Kaggle download, 6→4 label mapping, perceptual-hash dedup, split report | ✓ |
-| Classifier | ResNet-18 baseline + robust run on Colab, resumable checkpoints, test metrics | ✓ (epoch 8 selected) |
+| Classifier | ResNet-18 baseline, fair three-backbone benchmark, visual-grouped leakage check, resumable checkpoints | ✓ (EfficientNetV2-S promoted; 0.838 ordinary test / 0.807 grouped proxy macro F1) |
 | PV model | NASA POWER client with disk cache, NOCT expected yield, inverter CSV parser | ✓ |
 | Anomaly + loss | Pattern rules, synthetic fault generator, monthly PKR loss + cleaning break-even | ✓ |
 | GenAI | Curated knowledge base, retrieval, report builder, optional hosted LLM guidance selection | ✓ (hosted path untested live) |
@@ -45,11 +45,11 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 | Detection | YOLOv8m trained/evaluated and wired into the app: held-out test mAP@50 0.954 / mAP@50-95 0.822 (no `bird_drop` in test split) | ✓ |
 | Local setup | RTX 3080 `.venv`, restartable logged runner `vision.run_stages`, fsynced checkpoints, Colab artifacts in `runs/week-1/` and `checkpoints/` | ✓ |
 | Photo UX | Mobile-responsive dashboard, 224 px/blur photo checks, and classifier Grad-CAM overlays | ✓ |
+| Supplementary domain-shift stress test | Roboflow CC BY 4.0 rooftop-array bird-drop recall: 1/20 (5%), descriptive only because source photos appear to share an installation | ✓ |
 
 ## Remaining Work
 
-- **Classifier benchmark** — corrected locally with equal 224 px inputs and final-stage fine-tuning: EfficientNetV2-S 0.796 validation macro F1 / 0.825 damage recall and 0.838 held-out test macro F1; ResNet18 0.749 / 0.650 and 0.733 test; MobileNetV2 0.729 / 0.475 and 0.817 test. EfficientNetV2-S is promoted to the app checkpoint, pending grouped-split confirmation.
 - Reviewed pixel masks (SAM drafts + manual review) — only if precise coverage is needed.
-- Plan items not started: Urdu, domain-shift eval on CC rooftop photos (evaluator ready; licensed images pending), India generation-data eval, write-up and demo recording.
+- Plan items not started: Urdu, strict four-class domain-shift evaluation on single-panel close-up RGB photos (no suitable licensed set found), India generation-data eval, write-up and demo recording.
 - **Week 1 external follow-up** — hosted-LLM live check requires provider credentials; customer interviews require respondents. The local fallback is documented in `docs/customer-validation-questionnaire.md` and the local end-to-end path is covered by `tests/test_week1_e2e.py`.
 - **Classifier below the 0.85 macro-F1 target** — the visual-grouped leakage check gives EfficientNetV2-S held-out macro F1 0.807 and physical-damage recall 0.667. The source has no panel IDs, so this is a documented visual-group proxy; report both the original and grouped estimates.

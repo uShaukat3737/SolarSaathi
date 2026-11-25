@@ -31,6 +31,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **vision/classifier.py** | CPU inference: `load_classifier(checkpoint)` → `Prediction(label, confidence)`; 224 px input; Grad-CAM overlay |
 | **vision/photo_quality.py** | Minimum-dimension and Laplacian-blur checks before photo inference |
 | **eval/domain_shift.py** | Licensed-manifest classifier evaluation with macro F1, confusion matrix, split drops, and provenance |
+| **eval/bird_drop_stress_test.py** | Positive-only COCO stress test; keeps source images, excludes rotated variants, deduplicates, and reports bird-dropping recall |
 | **pvmodel/nasa_power.py** | Hourly irradiance/temperature client; HTTPS-only, size/time limits, cache under `data/cache/nasa`; URL from `SOLARSAATHI_NASA_POWER_URL` |
 | **pvmodel/expected_yield.py** | POA transposition + NOCT cell temperature; γ = −0.4 %/°C, η_system = 0.82; Pakistan time |
 | **pvmodel/inverter_csv.py** | Flexible headers/delimiters, daily or interval kWh, clear errors |

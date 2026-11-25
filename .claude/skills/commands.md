@@ -51,6 +51,14 @@ python3 -m app report --csv /path/inverter.csv --capacity 5 --tariff 35 [--photo
 python3 -m app serve --port 8443 --tls-cert localhost.crt --tls-key localhost.key
 ```
 
+## Evaluation
+
+```powershell
+.\.venv\Scripts\python.exe -B -m eval.bird_drop_stress_test data\raw\external\roboflow_bird_droppings_v5 --model efficientnet_v2_s
+```
+
+This is a supplementary positive-only rooftop-array stress test. It does not replace the primary four-class close-up domain-shift evaluation.
+
 Environment (never hardcode, never commit):
 
 | Variable | Purpose |

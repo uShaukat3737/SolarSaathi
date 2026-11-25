@@ -66,6 +66,12 @@ Every kWh and PKR figure is computed in `pvmodel/`. The hosted LLM (optional, `g
 
 ---
 
+## Rooftop-array bird-drop data is supplementary only
+
+The Roboflow “bird droppings area on Panel” v5 export is CC BY 4.0, but its images show rooftop arrays rather than the app's single-panel close-up input. The 219-image export contains 20 unrotated filename source groups, 196 annotated rotated variants, and 3 images without annotations. The supplementary evaluator retains one unrotated source per group, then applies the four-bit perceptual-hash duplicate check. Visual review suggests the retained photos share one rooftop installation, so panel/site independence is unverified and the result is descriptive only. Its positive-only bird-dropping recall is reported separately; it is not a four-class domain-shift score or a replacement for the held-out test.
+
+---
+
 ## Stdlib HTTPS web app instead of Streamlit
 
 The plan said Streamlit; the app was built on Python's standard-library server (`app/web.py`) with no new dependency. It binds to loopback only, serves over TLS, sets security headers, caps form size, and escapes user text. Keep it stdlib unless the user approves a framework.

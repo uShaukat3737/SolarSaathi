@@ -8,6 +8,7 @@ Record every Colab run here: data, settings, validation numbers, held-out number
 |---|---|---|---|
 | Kaggle PV Panel Defect (`alicjalena`), `archive.zip` | Drive + `data/raw` | 4-label classifier | Kaggle card says 14,999 images; actual download had **1,574**. CC BY-NC-SA 4.0 |
 | Roboflow Panel Solar v1 (`panel solar.v1i.coco.zip`) | Drive + `~/Downloads` | YOLO detection | 6,493 images, COCO boxes, 614 masks. `bird_drop` sparse (~81 instances) |
+| Roboflow “bird droppings area on Panel” v5 | `data/raw/external/roboflow_bird_droppings_v5` | Supplementary bird-drop stress test | 219 COCO-segmentation images, CC BY 4.0; 20 unrotated filename source groups, 196 annotated rotated variants, 3 unannotated images |
 | Roboflow `solarpanel.v1i.coco.zip` | `~/Downloads` | — | Boxes only; physical-damage images all duplicated existing splits |
 | NASA POWER hourly API | live + cache | Expected yield | Free, cite project |
 | Kaggle Solar Power Generation Data (India, 2 plants) | `~/Downloads` | Planned anomaly eval | Tests detection only, not Pakistan conditions |
@@ -87,7 +88,11 @@ Added a 224 x 224 minimum-size check and Laplacian variance blur check before cl
 
 ## Run 10 — domain-shift evaluation setup, 2026-11-25
 
-Added a reproducible licensed-manifest evaluator. It verifies 4-class labels, Creative Commons provenance, source URLs, image files, accuracy, macro F1, per-class P/R/F1, confusion, and drops from both production-test and visual-grouped-test estimates. Direct Wikimedia Commons requests are blocked, but Openverse search works. Candidate previews showed possible Clean, Dusty, and Physical damage examples, but no suitable close-up Bird droppings example; evaluation remains pending rather than reporting an incomplete four-class score.
+Added a reproducible licensed-manifest evaluator. It verifies 4-class labels, Creative Commons provenance, source URLs, image files, accuracy, macro F1, per-class P/R/F1, confusion, and drops from both production-test and visual-grouped-test estimates. Direct Wikimedia Commons requests are blocked. The existing Roboflow Panel Solar v1 archive is CC BY 4.0 and has bird-drop labels, but its 6 train / 3 validation entries reduce to only 3 distinct scenes; it has no bird-drop test examples, and the photos are staged/panel-on-floor with annotation boxes baked in. A second Roboflow project, “bird droppings area on Panel,” is CC BY 4.0. Its 219-image v5 export was obtained and screened: all images are in its train split, 216 have bird-drop annotations, and 3 do not. Although the README reports no export-time augmentations, filenames reveal 20 unrotated source groups and 196 additional annotated rotated variants. Twelve preview thumbnails had no pHash matches against classifier raw images at threshold 4 (nearest distances 16-22); the full export also had no pHash matches at that threshold. Its rooftop-array framing makes it a supplementary test only. Another 154-image CC BY project was rejected because 11/12 preview thumbnails matched or nearly matched Kaggle classifier photos; a 264-image project was rejected as thermal.
+
+## Run 11 — Roboflow rooftop-array bird-drop stress test, 2026-11-25
+
+The v5 export was checked against the COCO labels and CC BY 4.0 metadata. The 20 unrotated filename source images were evaluated with the production EfficientNetV2-S checkpoint; 196 rotated variants and 3 unannotated images were excluded, with no remaining pHash duplicates. The classifier predicted **1/20** positives as bird droppings (**5% positive-class recall**); 19/20 were classified as Clean. Visual review suggests the retained photos share one rooftop installation, so the 20 files are not treated as independent samples and the result is not report-ready. It is a positive-only array stress test, not four-class macro F1 and not representative of the app's close-up input.
 
 ## Run 3 — initial local classifier benchmark, 2026-11-24 (diagnostic only)
 

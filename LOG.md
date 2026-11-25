@@ -61,5 +61,10 @@
 
 ## 2026-11-25 (domain-shift evaluation setup)
 - Done — Added a licensed-manifest evaluator with macro F1, per-class metrics, confusion matrix, split-drop estimates, and provenance checks. Added a pending result file rather than fabricating a score.
-- Blocked — Direct Wikimedia Commons requests are blocked. Openverse search is reachable and candidate previews were screened, but no suitable close-up bird-droppings photo was found for a complete four-class evaluation.
-- Next — Resume when a suitable licensed bird-droppings photo set is available; then run the evaluator and continue the final write-up.
+- Blocked — The existing Roboflow Panel Solar v1 archive has only 3 distinct bird-drop scenes with visible annotation boxes. The larger CC BY 4.0 source shows rooftop arrays, not single-panel close-ups; a 154-image project mostly duplicates Kaggle, and a 264-image project is thermal.
+- Next — Screened the downloaded v5 export and ran its separate bird-drop stress test; continue searching for licensed single-panel close-up photos before attempting the primary four-class evaluation.
+
+## 2026-11-25 (supplementary bird-dropping stress test)
+- Done — Added a reproducible COCO evaluator, verified CC BY 4.0 metadata and no pHash matches against the classifier raw set, and retained one unrotated image per filename source group. On 20 source images, EfficientNetV2-S detected 1 bird-dropping image (5% recall); output is in `eval/results/bird_drop_stress_test.json`.
+- Blocked — The 219-image export contains only 20 filename source groups (196 rotated variants excluded); visual review suggests those images share one rooftop installation. The result is positive-only, not independent/report-ready, and cannot replace the primary four-class close-up evaluation.
+- Next — Seek a licensed, non-overlapping set of single-panel close-up RGB photos for a proper four-class domain-shift estimate.

@@ -1,0 +1,159 @@
+{
+  "status": "complete",
+  "evaluation_type": "positive-only bird-dropping stress test",
+  "sample_size": 20,
+  "ready_for_reporting": false,
+  "reportability_reason": "Visual review suggests the source photos share one rooftop installation; independent panels or sites cannot be confirmed.",
+  "positive_class": "Bird droppings",
+  "correct": 1,
+  "recall": 0.05,
+  "predicted_label_counts": {
+    "Bird droppings": 1,
+    "Clean": 19,
+    "Dusty": 0,
+    "Physical damage": 0
+  },
+  "dataset": {
+    "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+    "attribution": "Roboflow Universe project 'bird droppings area on Panel' (user: birddropping)",
+    "version": "v5 (2024-04-10)",
+    "license": "CC BY 4.0",
+    "image_count": 219,
+    "annotated_positive_images": 216,
+    "unannotated_images_excluded": 3,
+    "source_groups": 20,
+    "source_group_method": "Roboflow filename stem",
+    "derived_images_excluded": 196,
+    "duplicates_removed_by_phash": 0,
+    "phash_max_distance": 4
+  },
+  "provenance": [
+    {
+      "path": "train/bd3_jpg.rf.16e0f963ebcedecec1327ede023011ea.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd19_jpg.rf.02446495d18a1d241250ef1f84ec563f.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd1_jpg.rf.71e78e22e2d88df6a6bcf4b01efec7d6.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd4_jpg.rf.c26f7cf99d9aee056fb88d2f0e651b8e.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd17_jpg.rf.286055b7364b83adf5c36feabe487567.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd14_jpg.rf.9bc50132814f7a46763505ca4520d925.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd12_jpg.rf.8b25fae2517ab2acc3a401a5acc35531.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd2_jpg.rf.c55e6c9a5a923a48c5fbae5ec07f03c7.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd9_jpg.rf.d641252907b72940968199ac34bc93d3.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd6_jpg.rf.7c8282906792bc1593669440a2715930.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd5_jpg.rf.dcc1c419d9b5e85c887754e9f6864c97.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd15_jpg.rf.5d32761b8a886b516c3333d2a6cd5a91.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd8_jpg.rf.abe85f79f910d65eecd0473fe28a11da.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd10_jpg.rf.4708345982b6f94f1b69492c4f66de89.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd11_jpg.rf.1112663e069ad2d62b273b94c58239d1.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd13_jpg.rf.fda10836530e9ae7c252fafae907b0a0.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd7_jpg.rf.2a677acf1b198b248af823a050ef4b4c.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd16_jpg.rf.7cc1cc2ca07aeaa23ed6702a566ae8f4.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd18_jpg.rf.b594abe7bd8c0f73a3a7fd28276e4840.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "train/bd20_jpg.rf.d9ea3d8f6dee4d0570e0359272122cb1.jpg",
+      "source_url": "https://universe.roboflow.com/birddropping/bird-droppings-area-on-panel",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "limitations": [
+    "This is a positive-only, single-class stress test; it does not measure four-class macro F1 or false positives.",
+    "All images come from the source dataset's training partition, which was not used to train this classifier.",
+    "Images show rooftop arrays and are not representative single-panel close-up inputs.",
+    "Filename-based source grouping and perceptual-hash deduplication reduce repeated variants but do not guarantee distinct physical panels.",
+    "This descriptive result is not a population estimate or a replacement for the held-out test evaluation."
+  ]
+}
