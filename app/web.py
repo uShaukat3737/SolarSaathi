@@ -13,6 +13,7 @@ from app.views import render_page
 from pvmodel.expected_yield import PVProfile, SOUTH_AZIMUTH
 from pvmodel.inverter_csv import parse_inverter_csv
 from pvmodel.synthetic import generate_output
+from vision.photo_quality import check_photo_quality
 
 LOGGER = logging.getLogger(__name__)
 MAX_FORM_BYTES = 12 * 1024 * 1024
@@ -98,7 +99,14 @@ def analyze_form(fields, files, weather, predict, detector, select):
         raise ValueError("Upload a panel photo or inverter CSV to analyze your system.")
     if files.get("photo") and predict is None:
         raise ValueError("Photo analysis needs the classifier checkpoint from Colab.")
-    prediction = predict(BytesIO(files["photo"])) if files.get("photo") else None
+    prediction = None
+    if files.get("photo"):
+        photo = BytesIO(files["photo"])
+        quality = check_photo_quality(photo)
+        if not quality.acceptable:
+            raise ValueError(f"Photo quality: {quality.message}")
+        photo.seek(0)
+        prediction = predict(photo)
     if not files.get("csv"):
         detection = detector.detect(BytesIO(files["photo"])) if files.get("photo") and detector is not None else None
         return summarize([], tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select, detection=detection), False

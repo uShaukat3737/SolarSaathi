@@ -81,6 +81,10 @@ One hundred seeded runs per planted scenario are recorded in `eval/results/outpu
 
 The reproducible demos in `eval/results/demo_scenarios.json` all passed: gradual soiling produced a cleaning recommendation and PKR loss, sudden output drop produced a technician recommendation, and two outage days were excluded from loss/fault classification.
 
+## Run 9 — responsive UI and photo interpretability, 2026-11-25
+
+Added a 224 x 224 minimum-size check and Laplacian variance blur check before classifier inference. Added Grad-CAM overlays using the last convolutional feature map for ResNet18, EfficientNetV2-S, and MobileNetV2 checkpoints. Mobile layouts keep the upload/actions usable and scroll wide output tables horizontally. The Grad-CAM and quality behavior are covered by 40 passing tests.
+
 ## Run 3 — initial local classifier benchmark, 2026-11-24 (diagnostic only)
 
 Same deduplicated split, robust augmentation, 12 epochs, CUDA server. Model selection remains based on validation macro F1 and physical-damage recall.

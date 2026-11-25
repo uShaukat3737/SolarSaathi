@@ -30,7 +30,17 @@ def configure_sources(checkpoint: Path, model_name: str = DEFAULT_MODEL, detecto
     if checkpoint.is_file():
         from vision.classifier import load_classifier
 
-        predict = load_classifier(checkpoint, model_name=model_name).predict
+        classifier = load_classifier(checkpoint, model_name=model_name)
+
+        def predict(image_file):
+            prediction = classifier.predict(image_file)
+            if hasattr(image_file, "seek"):
+                image_file.seek(0)
+            return prediction.__class__(
+                prediction.label,
+                prediction.confidence,
+                classifier.gradcam(image_file),
+            )
     detector = None
     if detector_checkpoint.is_file():
         from vision.detection import load_detector
@@ -89,6 +99,7 @@ def print_report(args) -> None:
         "recommendation": report.recommendation,
         "guidance_mode": report.guidance_mode,
         "sources": [{"id": item.id, "guidance": item.text, "url": item.source_url} for item in report.guidance],
+        "gradcam_available": analysis.gradcam_png is not None,
         "detector": {
             "panel": report_detection.panel.class_name if (report_detection := analysis.detection) and report_detection.panel else None,
             "defects": [item.class_name for item in report_detection.defects] if report_detection else [],

@@ -32,6 +32,7 @@ input[type=file] { padding: .5rem; }
 input::file-selector-button { border: 0; background: #eaf1eb; color: var(--forest); border-radius: .3rem; font: inherit; padding: .4rem .55rem; margin-right: .55rem; cursor: pointer; }
 .upload-grid h2 { margin-bottom: .65rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
+.actions button { flex: 0 1 auto; }
 button { border: 1px solid var(--forest); border-radius: .5rem; padding: .65rem 1rem; color: #fff; background: var(--forest); cursor: pointer; font-weight: 700; }
 button:hover { background: #235846; }
 button.secondary { background: #fff; color: var(--forest); }
@@ -48,17 +49,27 @@ button.secondary:hover { background: #eaf1eb; }
 .metric strong { font-size: 1.45rem; }
 .month-list, .sources { margin-block: .65rem; padding-inline-start: 1.25rem; }
 .recommendation { margin-block: .75rem; }
+.gradcam { margin-block: .75rem; max-width: 100%; }
+.gradcam img { display: block; width: 100%; max-width: 36rem; height: auto; border: 1px solid var(--border); border-radius: .55rem; }
+.gradcam figcaption { margin-top: .35rem; color: var(--muted); font-size: .85rem; }
 .sources li + li { margin-top: .55rem; }
+.sources a { overflow-wrap: anywhere; }
 .sources p { color: var(--muted); }
-.table-scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; margin-top: .5rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; margin-top: .5rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; border-bottom: 1px solid var(--border); padding: .5rem .35rem; }
-canvas { width: 100%; height: 14rem; margin-top: .55rem; }
+canvas { display: block; width: 100%; height: clamp(12rem, 45vw, 14rem); margin-top: .55rem; }
 
 @media (max-width: 42rem) {
+  .wrap { width: min(100% - 1.25rem, 68rem); }
+  main { padding-block: 1.5rem; }
   .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .upload-grid { grid-template-columns: 1fr; }
+  .actions button { flex-basis: 12rem; }
 }
 @media (max-width: 26rem) {
   .profile-grid { grid-template-columns: 1fr; }
+  .actions { display: grid; }
+  .actions button { width: 100%; }
+  .metric { width: 100%; }
 }

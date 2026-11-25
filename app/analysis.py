@@ -26,6 +26,7 @@ class Analysis:
     report: MaintenanceReport
     missing_weather_days: tuple[date, ...]
     detection: DetectionSummary | None = None
+    gradcam_png: bytes | None = None
 
 
 def summarize(
@@ -42,7 +43,8 @@ def summarize(
     loss = calculate_loss(days, assessment, tariff=tariff, cleaning_cost=cleaning_cost)
     label, confidence = (prediction.label, prediction.confidence) if prediction else (None, None)
     report = build_report(assessment, loss, label=label, confidence=confidence, select=select)
-    return Analysis(days, assessment, loss, report, missing_weather_days, detection)
+    gradcam_png = getattr(prediction, "gradcam_png", None) if prediction else None
+    return Analysis(days, assessment, loss, report, missing_weather_days, detection, gradcam_png)
 
 
 def analyze_output(

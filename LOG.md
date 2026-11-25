@@ -53,3 +53,8 @@
 - Done — Added and ran three reproducible demos: dusty panel/gradual soiling, sudden string drop, and outage days correctly ignored. All passed; outputs are saved in `eval/results/demo_scenarios.json`.
 - Blocked — Customer photo/domain-shift validation and hosted LLM validation still require external inputs.
 - Next — Run the final full suite and begin domain-shift/photo-quality work if time allows.
+
+## 2026-11-25 (responsive, photo-quality, and Grad-CAM)
+- Done — Polished mobile form/button/table behavior, added photo size and blur checks, and added a Grad-CAM PNG overlay for the classifier. Full suite passes at 40 tests.
+- Blocked — Visual browser verification, domain-shift data, hosted-provider credentials, and customer responses still require external work or user input.
+- Next — Complete the write-up, demo recording, and final submission; record external validation items as limitations.

@@ -1,4 +1,5 @@
 from html import escape
+from base64 import b64encode
 
 from app.analysis import Analysis
 
@@ -52,6 +53,10 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     photo = ""
     if report.label is not None and report.confidence is not None:
         photo = f'<div class="metric"><span>Photo result</span><strong>{escape(report.label)}</strong><small>{report.confidence:.1%} confidence</small></div>'
+    gradcam = ""
+    if analysis.gradcam_png:
+        encoded = b64encode(analysis.gradcam_png).decode("ascii")
+        gradcam = f'<figure class="gradcam"><img src="data:image/png;base64,{encoded}" alt="Grad-CAM heatmap showing areas influencing the photo classification"><figcaption>Grad-CAM: areas influencing the classifier</figcaption></figure>'
     detection = ""
     if analysis.detection is not None:
         panel = analysis.detection.panel
@@ -82,6 +87,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         {sample_note}{missing}{outages}{pattern}
         <div class="metrics">{photo}{loss}</div>
         {detection}
+        {gradcam}
         <p class="recommendation">{escape(report.recommendation)}</p>
         <h3>Maintenance sources</h3><ul class="sources">{source_list}</ul>
       </section>

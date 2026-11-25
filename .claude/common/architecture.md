@@ -28,7 +28,8 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **vision/models.py** | `build_model()` for `resnet18`, `efficientnet_v2_s`, `mobilenet_v2` (ImageNet weights) |
 | **vision/train.py** | Fine-tuning CLI: `--epochs --device --robust --test --resume --model`; records per-epoch validation macro F1, per-class P/R, confusion matrix |
 | **vision/training_state.py** | Atomic per-epoch save/restore of model, optimizer, RNG, history |
-| **vision/classifier.py** | CPU inference: `load_classifier(checkpoint)` → `Prediction(label, confidence)`; 224 px input |
+| **vision/classifier.py** | CPU inference: `load_classifier(checkpoint)` → `Prediction(label, confidence)`; 224 px input; Grad-CAM overlay |
+| **vision/photo_quality.py** | Minimum-dimension and Laplacian-blur checks before photo inference |
 | **pvmodel/nasa_power.py** | Hourly irradiance/temperature client; HTTPS-only, size/time limits, cache under `data/cache/nasa`; URL from `SOLARSAATHI_NASA_POWER_URL` |
 | **pvmodel/expected_yield.py** | POA transposition + NOCT cell temperature; γ = −0.4 %/°C, η_system = 0.82; Pakistan time |
 | **pvmodel/inverter_csv.py** | Flexible headers/delimiters, daily or interval kWh, clear errors |

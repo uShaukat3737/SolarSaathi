@@ -25,6 +25,8 @@ The leakage-reduced check uses `vision.grouped_split` to cluster visually simila
 
 When `checkpoints/yolo_best.pt` and Ultralytics are available, photo reports also show detected panel/defect boxes and an approximate affected area based on bounding-box area. Detection is optional; classifier reports still work without the detector.
 
+Uploaded photos must be at least 224 x 224 pixels and pass a Laplacian blur check. The web and CLI reports also generate a Grad-CAM overlay for the selected classifier checkpoint when image inference succeeds. The overlay indicates areas that influenced the model and is not a diagnostic explanation.
+
 Run the synthetic output-gap evaluation with `python -m eval.output_gap_eval`; results are written to `eval/results/output_gap_eval.json`.
 
 Run the numeric faithfulness audit with `python -m eval.faithfulness_eval`; it checks 150 generated reports against code-approved values and writes `eval/results/faithfulness_eval.json`.
