@@ -260,6 +260,11 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         '<p class="notice">Saved inverter history was included; newly uploaded readings were added by date.</p>'
         if analysis.history_csv_used and not analysis.demo_csv_used else ""
     )
+    rag_note = (
+        f'<p class="notice rag-summary">RAG guidance: {len(report.guidance)} approved maintenance passage(s) '
+        f'selected from the local knowledge base ({escape(report.guidance_mode)} mode). Figures remain '
+        'calculated by the PV and loss code.</p>'
+    )
     pattern = f'<p class="pattern">{escape(report.pattern)}</p>' if analysis.days else ""
     loss_basis = (
         '<p class="loss-basis">The loss estimate compares inverter energy with weather-adjusted expected '
@@ -277,7 +282,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     <section id="results" class="results" aria-label="Analysis results">
       <section class="card report" aria-labelledby="report-title">
         <h2 id="report-title">Maintenance report</h2>
-        {sample_note}{demo_csv_note}{history_csv_note}{no_inverter_note}{missing}{outages}{pattern}
+        {sample_note}{demo_csv_note}{history_csv_note}{no_inverter_note}{missing}{outages}{pattern}{rag_note}
         <div class="metrics">{photo}{loss}</div>
         {loss_basis}{detection}{photo_output}{photo_visualizations}
         <p class="recommendation">{escape(report.recommendation)}</p>

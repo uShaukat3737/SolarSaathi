@@ -1,3 +1,7 @@
+- Done — Made the RAG layer visible in the browser report: it now states the number of approved passages retrieved from `genai/kb.py`, the guidance mode, and keeps source links visible. Added Groq defaults for `llama-3.3-70b-versatile`; setting `SOLARSAATHI_LLM_API_KEY` activates hosted source selection. All 63 tests pass.
+- Blocked — The Groq key has not been configured in this environment, and the key must remain outside Git. Urdu narrative output is not enabled yet; the current report remains English and deterministic.
+- Next — Set the Groq key on the server, restart SolarSaathi, and verify the report changes from local guidance mode to hosted guidance mode.
+
 - Done — Fixed multi-month inverter analysis: NASA POWER requests are now chunked for histories longer than its 62-day limit, and the July/August demo CSVs are weather-shaped for the Islamabad 5 kW profile. June → July → August now produces `possible_soiling` with an estimated demo loss of about PKR 18,271. All 63 tests pass.
 - Blocked — The shaped July/August values are synthetic presentation data, not real household meter readings; changing the demo city/profile can change the pattern.
 - Next — Restart the server, clear old SolarSaathi browser history if needed, then upload the three demo CSVs in order.

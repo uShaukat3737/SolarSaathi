@@ -479,6 +479,8 @@ class WebTest(unittest.TestCase):
 
         self.assertIn('<aside class="notification-sidebar"', html)
         self.assertIn("Notifications", html)
+        self.assertIn("RAG guidance:", html)
+        self.assertIn("approved maintenance passage", html)
         self.assertIn("Possible gradual soiling", html)
         self.assertIn("PKR", html)
         self.assertIn('id="reminder-form"', html)
