@@ -154,13 +154,6 @@ def analyze_form(fields, files, weather, predict, detector, select):
             raise ValueError("Saved inverter history could not be read.")
         for content in history_payload:
             history.update(parse_inverter_csv(content))
-    if not sample and not files.get("csv"):
-        demo_history = parse_inverter_csv(load_demo_csv().decode("utf-8"))
-        if not history:
-            history = demo_history
-        if history == demo_history:
-            demo_csv_used = True
-            history_csv_used = False
     tariff = form_number(fields["tariff"], "tariff", maximum=100_000) if fields["tariff"] else SAMPLE_TARIFF
     cost = form_number(fields["cleaning_cost"], "cleaning cost", maximum=100_000_000) if fields["cleaning_cost"] else None
     if sample:
@@ -191,11 +184,16 @@ def analyze_form(fields, files, weather, predict, detector, select):
         elif detector is None:
             photo.seek(0)
             prediction = predict(photo)
-    if weather is None:
-        raise ValueError("Configure NASA POWER before analyzing inverter readings.")
     actual = dict(history)
     if files.get("csv"):
         actual.update(parse_inverter_csv(files["csv"].decode("utf-8-sig")))
+    if not actual:
+        return summarize(
+            [], tariff=tariff, cleaning_cost=cost, prediction=prediction,
+            select=select, detection=detection,
+        ), False
+    if weather is None:
+        raise ValueError("Configure NASA POWER before analyzing inverter readings.")
     if min(actual).year < MIN_WEATHER_YEAR:
         raise ValueError("Hourly weather is available for dates from 2001 onward.")
     hours = weather(profile.latitude, profile.longitude, min(actual) - timedelta(days=1), max(actual))

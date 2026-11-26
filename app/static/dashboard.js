@@ -38,20 +38,6 @@ async function setupInverterHistory(form) {
     }
   }
 
-  async function initialHistory() {
-    let history = readHistory();
-    if (history.length) return history;
-    try {
-      const response = await fetch("/demo/inverter_gradual_soiling.csv", { credentials: "same-origin" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      history = [await response.text()];
-      window.localStorage.setItem(key, JSON.stringify(history));
-    } catch (error) {
-      console.warn("SolarSaathi demo inverter history could not be loaded", error.name);
-    }
-    return history;
-  }
-
   const savedPending = sessionStorage.getItem(pendingKey);
   if (savedPending) {
     if (document.querySelector(".error")) {
@@ -59,13 +45,13 @@ async function setupInverterHistory(form) {
     }
     sessionStorage.removeItem(pendingKey);
   }
-  const history = await initialHistory();
+  const history = readHistory();
   historyField.value = JSON.stringify(history);
 
   form.addEventListener("submit", async event => {
     if (event.submitter?.value === "sample") return;
     event.preventDefault();
-    const currentHistory = readHistory().length ? readHistory() : await initialHistory();
+    const currentHistory = readHistory();
     const uploaded = csvInput.files[0];
     const nextHistory = uploaded ? [...currentHistory, await uploaded.text()] : currentHistory;
     try {

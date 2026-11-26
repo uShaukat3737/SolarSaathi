@@ -1,18 +1,22 @@
 from pathlib import Path
 from io import BytesIO
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 import unittest
+
+from pvmodel.expected_yield import WeatherHour
 
 
 class WeekOneEndToEndTest(unittest.TestCase):
     def test_held_out_photo_and_inverter_csv_share_one_analysis_flow(self):
         from app.web import analyze_form
-        from pvmodel.nasa_power import parse_weather
-
         root = Path(__file__).resolve().parents[1]
         photo = next((root / "data" / "processed" / "test" / "Clean").glob("*"))
-        cache_file = next((root / "data" / "cache" / "nasa").glob("*.json"))
-        weather = parse_weather(cache_file.read_bytes())
+        start = datetime(2025, 6, 1, 19, tzinfo=timezone.utc)
+        weather = [
+            WeatherHour(start + timedelta(hours=index), 500, 0, 500, 25, 500)
+            for index in range(24 * 2)
+        ]
         fields = {
             "city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7",
             "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "35", "cleaning_cost": "",

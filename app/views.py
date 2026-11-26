@@ -245,6 +245,11 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         missing = f'<p class="notice">Skipped dates with incomplete weather data: {dates}.</p>'
     outage_count = len(analysis.assessment.outage_days)
     outages = f'<p class="notice">Zero-output days excluded from fault and loss estimates: {outage_count}.</p>' if outage_count else ""
+    no_inverter_note = (
+        '<p class="notice">No inverter readings were uploaded, so this report contains visual panel findings only. '
+        'Upload meter readings to calculate weather-adjusted trends and PKR loss.</p>'
+        if not analysis.days and not analysis.missing_weather_days and not sample else ""
+    )
     sample_note = '<p class="notice">Sample report using simulated inverter readings and expected generation.</p>' if sample else ""
     demo_csv_note = (
         '<p class="notice">No inverter CSV was uploaded, so the bundled demo readings were used. '
@@ -272,7 +277,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     <section id="results" class="results" aria-label="Analysis results">
       <section class="card report" aria-labelledby="report-title">
         <h2 id="report-title">Maintenance report</h2>
-        {sample_note}{demo_csv_note}{history_csv_note}{missing}{outages}{pattern}
+        {sample_note}{demo_csv_note}{history_csv_note}{no_inverter_note}{missing}{outages}{pattern}
         <div class="metrics">{photo}{loss}</div>
         {loss_basis}{detection}{photo_output}{photo_visualizations}
         <p class="recommendation">{escape(report.recommendation)}</p>
@@ -374,7 +379,7 @@ def render_page(fields, analysis, *, sample: bool, error: str) -> str:
           <section class="card" aria-labelledby="csv-title">
             <h2 id="csv-title">Inverter readings</h2>
             <label>Upload a CSV with dates and energy in kWh<input name="csv" type="file" accept=".csv,text/csv"></label>
-            <p class="field-help">Starts with the demo history; later uploads are added by date in this browser.</p>
+            <p class="field-help">Optional: upload meter readings to add output trends and loss estimates.</p>
           </section>
         </div>
         <input type="hidden" name="history_csv" id="history-csv" value="">

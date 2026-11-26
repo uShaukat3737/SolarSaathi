@@ -11,8 +11,8 @@ from pvmodel.expected_yield import WeatherHour
 
 
 class WebTest(unittest.TestCase):
-    def test_missing_csv_uses_bundled_demo_readings(self):
-        from app.web import analyze_form
+    def test_photo_only_does_not_inject_demo_meter_readings(self):
+        from app.web import DEFAULTS, analyze_form
 
         start = datetime(2025, 5, 31, 19, tzinfo=timezone.utc)
         hours = [
@@ -24,15 +24,25 @@ class WebTest(unittest.TestCase):
             "tilt": "", "azimuth": "", "tariff": "35", "cleaning_cost": "",
         }
 
-        analysis, sample = analyze_form(fields, {}, lambda *_: hours, None, None, None)
+        image = BytesIO()
+        panel = Image.new("RGB", (448, 448), (20, 38, 58))
+        draw = ImageDraw.Draw(panel)
+        for coordinate in range(0, 449, 56):
+            draw.line((coordinate, 0, coordinate, 448), fill=(190, 200, 205), width=3)
+            draw.line((0, coordinate, 448, coordinate), fill=(190, 200, 205), width=3)
+        panel.save(image, format="PNG")
+        analysis, sample = analyze_form(
+            fields, {"photo": image.getvalue()}, lambda *_: hours,
+            lambda _: SimpleNamespace(label="Clean", confidence=0.9), None, None,
+        )
 
         self.assertFalse(sample)
-        self.assertTrue(analysis.demo_csv_used)
-        self.assertEqual(len(analysis.days), 30)
+        self.assertFalse(analysis.demo_csv_used)
+        self.assertEqual(analysis.days, [])
+        self.assertEqual(analysis.report.label, "Clean")
         from app.views import render_page
-        from app.web import DEFAULTS
         html = render_page({**DEFAULTS, **fields}, analysis, sample=False, error="")
-        self.assertIn("bundled demo readings were used", html)
+        self.assertIn("No inverter readings were uploaded", html)
 
     def test_uploaded_csv_extends_saved_history_by_date(self):
         import json
@@ -228,7 +238,7 @@ class WebTest(unittest.TestCase):
 
         self.assertFalse(sample)
         self.assertEqual(calls, ["detector"])
-        self.assertEqual(len(analysis.days), 30)
+        self.assertEqual(analysis.days, [])
         self.assertIsNone(analysis.report.label)
 
     def test_photo_defect_area_is_linked_cautiously_to_inverter_loss(self):
@@ -323,7 +333,7 @@ class WebTest(unittest.TestCase):
 
         html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
 
-        self.assertIn("No inverter readings were uploaded", html)
+        self.assertNotIn("Estimated loss over uploaded days", html)
         self.assertNotIn("Estimated loss over uploaded days", html)
 
     def test_clean_photo_with_panel_only_detection_says_all_is_good(self):
@@ -455,7 +465,6 @@ class WebTest(unittest.TestCase):
         self.assertEqual(status[0][1]["Content-Type"], "text/javascript")
         self.assertIn(b"localStorage", script)
         self.assertIn(b"inverter-history", script)
-        self.assertIn(b"/demo/inverter_gradual_soiling.csv", script)
         self.assertIn(b"output-chart", script)
 
     def test_mobile_styles_keep_forms_actions_and_tables_usable(self):

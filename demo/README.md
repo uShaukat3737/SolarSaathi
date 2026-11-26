@@ -2,9 +2,9 @@
 
 These are ready-to-upload photo examples for the four SolarSaathi labels:
 
-The inverter-history demo is a three-step sequence:
+The inverter-history demo is an explicit three-step sequence; the app does not inject demo readings into a real photo-only submission:
 
-1. Start with no CSV, or use `inverter_gradual_soiling.csv` (June 2025).
+1. Upload `inverter_gradual_soiling.csv` (June 2025).
 2. Upload `inverter_july_2025.csv`; the browser adds July to the saved June history.
 3. Upload `inverter_august_2025.csv`; the browser adds August and the chart shows all three months.
 

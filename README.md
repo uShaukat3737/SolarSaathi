@@ -73,7 +73,7 @@ For other environments, start the loopback web app with a localhost TLS certific
 python3 -m app serve --port 8443 --tls-cert /path/to/localhost.crt --tls-key /path/to/localhost.key
 ```
 
-For live CSV analysis, the app uses the documented NASA POWER hourly point endpoint by default; you can override it with `SOLARSAATHI_NASA_POWER_URL`. Weather responses are cached under `data/cache/nasa`. The app uses Pakistan time and accepts daily totals or interval energy readings in kWh. Use the inverter’s energy readings, in a format such as the example below. The web form starts with the bundled `demo/inverter_gradual_soiling.csv`; uploaded CSVs are saved in that browser and merged by date on later submissions, so a new month extends the existing trend. [NASA POWER API documentation](https://power.larc.nasa.gov/docs/tutorials/service-data-request/api/)
+For live CSV analysis, the app uses the documented NASA POWER hourly point endpoint by default; you can override it with `SOLARSAATHI_NASA_POWER_URL`. Weather responses are cached under `data/cache/nasa`. The panel photo is the primary input. A CSV is optional: without one, the app reports the possible visible condition and any reliable detector area only; with meter readings, it adds weather-adjusted trends and PKR loss estimates. Uploaded CSVs are saved in that browser and merged by date on later submissions, so a new month extends the existing trend. [NASA POWER API documentation](https://power.larc.nasa.gov/docs/tutorials/service-data-request/api/)
 
 ```sh
 export SOLARSAATHI_NASA_POWER_URL=https://power.larc.nasa.gov/api/temporal/hourly/point

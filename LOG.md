@@ -1,3 +1,7 @@
+- Done — Corrected the workflow so a photo-only homeowner submission no longer receives synthetic demo meter readings. The photo remains primary; real CSV readings add output trends and PKR loss, while the three demo CSVs are uploaded explicitly for presentations.
+- Blocked — RGB imagery alone cannot establish a causal PKR loss; without meter readings the report must stay visual and label findings as possible.
+- Next — Verify photo-only visual output, then run the explicit June → July → August CSV demo sequence.
+
 - Done — Normal Analyze submissions now use the documented NASA POWER endpoint by default when `SOLARSAATHI_NASA_POWER_URL` is not set, so the web workflow no longer depends on the launcher having exported that variable. Sample mode remains network-free.
 - Blocked — The server must still be restarted after this change, and live analysis still needs outbound access to NASA POWER unless the requested dates are already cached.
 - Next — Restart the server and click Analyze system with a photo only; confirm the demo inverter trend and photo result render.
