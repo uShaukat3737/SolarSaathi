@@ -37,30 +37,38 @@ SECURITY_HEADERS = (
 )
 
 
-def _is_local_https_origin(origin: str, host: str, server_port: str) -> bool:
+def _is_local_https_origin(origin: str, host: str, server_port: str, fetch_site: str) -> bool:
+    try:
+        request_url = urlsplit(f"//{host}")
+        server_port_number = int(server_port)
+    except ValueError:
+        return False
+    if (
+        request_url.hostname not in LOCAL_ORIGIN_HOSTS
+        or (request_url.port is not None and request_url.port != server_port_number)
+        or request_url.username is not None
+        or request_url.password is not None
+        or request_url.path
+        or request_url.query
+        or request_url.fragment
+    ):
+        return False
+    if origin == "null":
+        return fetch_site == "same-origin"
     try:
         origin_url = urlsplit(origin)
-        request_url = urlsplit(f"//{host}")
         origin_port = origin_url.port if origin_url.port is not None else 443
-        server_port_number = int(server_port)
     except ValueError:
         return False
     return (
         origin_url.scheme == "https"
         and origin_url.hostname in LOCAL_ORIGIN_HOSTS
-        and request_url.hostname in LOCAL_ORIGIN_HOSTS
         and origin_port == server_port_number
-        and (request_url.port is None or request_url.port == server_port_number)
         and origin_url.username is None
         and origin_url.password is None
         and not origin_url.path
         and not origin_url.query
         and not origin_url.fragment
-        and request_url.username is None
-        and request_url.password is None
-        and not request_url.path
-        and not request_url.query
-        and not request_url.fragment
     )
 
 
@@ -169,12 +177,14 @@ def create_app(*, weather=None, predict=None, detector=None, select=None):
                     origin = environ.get("HTTP_ORIGIN")
                     host = environ.get("HTTP_HOST", "")
                     server_port = environ.get("SERVER_PORT", "")
-                    if origin and not _is_local_https_origin(origin, host, server_port):
+                    fetch_site = environ.get("HTTP_SEC_FETCH_SITE", "")
+                    if origin and not _is_local_https_origin(origin, host, server_port, fetch_site):
                         LOGGER.warning(
-                            "Rejected upload origin origin=%r host=%r server_port=%r",
+                            "Rejected upload origin origin=%r host=%r server_port=%r fetch_site=%r",
                             origin[:256],
                             host[:256],
                             server_port[:32],
+                            fetch_site[:32],
                         )
                         raise ValueError("Open the app directly before submitting a file.")
                     values, files = read_form(environ)

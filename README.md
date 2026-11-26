@@ -63,7 +63,7 @@ Double-click `start-demo.bat` in the repository folder, or run:
 
 The script checks `.venv` and both model checkpoints, creates a local self-signed TLS certificate if needed, configures the NASA POWER hourly endpoint, starts the app, and opens it in your browser at `https://localhost:8765/`. Press Ctrl+C in the script window to stop the server. A browser certificate warning may appear because the certificate is local and self-signed; the script does not add it to the Windows trust store. Server logs and the certificate are kept under `%LOCALAPPDATA%\SolarSaathi`.
 
-The web app remains loopback-only; uploads require an HTTPS localhost/loopback origin on the same port (`localhost` and `127.0.0.1` are treated as aliases). **Run sample** works without network access; live inverter CSV analysis needs internet access to NASA POWER. Hosted guidance remains optional and uses the local fallback unless its environment variables are configured.
+The web app remains loopback-only; uploads require an HTTPS localhost/loopback origin on the server port (`localhost` and `127.0.0.1` are treated as aliases). If a browser sends an opaque `Origin: null`, its `Sec-Fetch-Site` must be `same-origin`. **Run sample** works without network access; live inverter CSV analysis needs internet access to NASA POWER. Hosted guidance remains optional and uses the local fallback unless its environment variables are configured.
 
 ### Manual server command
 

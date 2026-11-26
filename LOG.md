@@ -115,6 +115,6 @@
 - Next — Launch the demo with `start-demo.bat`; continue the write-up, recording, and remaining external validation.
 
 ## 2026-11-26 (demo upload origin validation)
-- Done — Reproduced the exact-host comparison rejecting an HTTPS localhost origin when the request Host used `127.0.0.1`. Upload validation now accepts only HTTPS loopback origins on the WSGI server port, including when `Host` omits that port; the photo+CSV flow and rejection of remote, insecure, and wrong-port origins are covered by tests. Rejected origins are logged with their Origin, Host, and server port for diagnosis.
-- Blocked — The original browser request headers were not captured, and the running server must be restarted to load this fix.
-- Next — Restart with `start-demo.bat` and retry the photo+CSV upload; if it still fails, capture the browser address and request Origin/Host values.
+- Done — Reproduced the exact-host comparison rejecting an HTTPS localhost origin when the request Host used `127.0.0.1`; a real browser retry then exposed `Origin: null`. Upload validation now accepts HTTPS loopback origins on the WSGI server port, including when `Host` omits that port, and accepts an opaque origin only when browser fetch metadata says `same-origin`. The photo+CSV flow and rejection of remote, insecure, wrong-port, and cross-site opaque origins are covered by tests. Rejected origins are logged with Origin, Host, server port, and fetch-site metadata.
+- Blocked — The browser's `Sec-Fetch-Site` value for the opaque-origin request has not yet been captured; the server must be restarted to load the guarded fallback.
+- Next — Restart with `start-demo.bat` and retry the photo+CSV upload; if it still fails, inspect the logged fetch-site value before changing the origin policy.
