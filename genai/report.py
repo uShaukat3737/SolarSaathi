@@ -22,6 +22,7 @@ RECOMMENDATIONS = {
     "clean_now": "Arrange professional cleaning now if an inspection confirms surface deposits.",
     "request_cleaning_quote": "Ask a cleaning provider for a quote to compare with the estimated loss.",
     "monitor": "Continue monitoring and review the inverter records if the shortfall persists.",
+    "all_clear": "The panel looks clean. All is good; no maintenance action is needed based on this photo.",
 }
 
 
@@ -58,7 +59,11 @@ def build_report(
 ) -> MaintenanceReport:
     pattern, tag = PATTERNS[assessment.pattern]
     guidance = retrieve(tag, label, bool(assessment.outage_days))
-    action = "call_technician" if label == "Physical damage" else loss.action
+    no_output_issue = assessment.pattern in {"no_pattern", "insufficient_data"} and loss.total_pkr == 0
+    if label == "Clean" and no_output_issue:
+        action = "all_clear"
+    else:
+        action = "call_technician" if label == "Physical damage" else loss.action
     if action == "clean_in_days":
         recommendation = f"At the observed rate, the estimated loss could reach the cleaning cost in {loss.days_to_clean} days. Arrange professional cleaning if deposits are confirmed."
     else:

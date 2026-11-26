@@ -74,7 +74,7 @@ date,energy_kwh
 
 The local report ranks maintenance passages by the photo label and output pattern. To enable hosted guidance selection, configure `SOLARSAATHI_LLM_URL`, `SOLARSAATHI_LLM_MODEL`, and `SOLARSAATHI_LLM_API_KEY` in the runtime environment. The provider receives the report context and retrieved passages. Python calculates every figure and composes the final report from approved guidance. [Chat completions API example](https://console.groq.com/docs/api-reference)
 
-For a reproducible local integration check, use `data/examples/week1_inverter.csv` with a close-up panel image from `data/processed/test/`; the test suite exercises photo inference, cached NASA weather, CSV analysis, loss calculation, and report generation together. Ready-to-upload demo inputs and guidance are in [demo/](demo/README.md). Customer-validation fallback questions are in `docs/customer-validation-questionnaire.md`.
+For a reproducible local integration check, use `data/examples/week1_inverter.csv` with a close-up panel image from `data/processed/test/`; the test suite exercises photo inference, cached NASA weather, CSV analysis, loss calculation, and report generation together. The [demo/](demo/README.md) folder contains four ready-to-upload photos with matching classifier/detector example outputs, plus an example inverter CSV. A clean photo with no output issue reports that no photo-based maintenance action is needed; inverter warnings remain visible if the uploaded readings indicate a concerning pattern. The demo images are CC BY 4.0 copies from the Roboflow Panel Solar v1 dataset and are examples, not an accuracy evaluation. Customer-validation fallback questions are in `docs/customer-validation-questionnaire.md`.
 
 ## Verify
 

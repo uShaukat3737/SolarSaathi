@@ -208,14 +208,6 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
                 "The models disagree, so no defect boxes are shown.</p>"
             )
         else:
-            defect_text = ", ".join(
-                f"Possible {escape(_defect_name(item.class_name))} ({item.confidence:.1%})" for item in defects
-            ) or "No defects"
-            area = (
-                f" Bounding-box area: approximately {analysis.detection.affected_area_pct:.1f}% of the panel."
-                if analysis.detection.affected_area_pct is not None
-                else " Area estimate unavailable because no panel box was detected."
-            )
             if analysis.detection.overlay_jpeg:
                 encoded = b64encode(analysis.detection.overlay_jpeg).decode("ascii")
                 overlay = (
@@ -225,10 +217,23 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
                     "<figcaption>Green outlines mark the detected panel; red boxes mark possible defects. "
                     "Boxes can include unaffected pixels and are not exact defect boundaries.</figcaption></figure>"
                 )
-            detection = (
-                f'<p class="notice detector-summary">Detector: {len(defects)} possible defect(s): '
-                f'{defect_text}.{area}</p>'
-            )
+            if not defects:
+                detection = (
+                    '<p class="notice detector-summary">Panel found; no visible defects were detected.</p>'
+                )
+            else:
+                defect_text = ", ".join(
+                    f"Possible {escape(_defect_name(item.class_name))} ({item.confidence:.1%})" for item in defects
+                )
+                area = (
+                    f" Bounding-box area: approximately {analysis.detection.affected_area_pct:.1f}% of the panel."
+                    if analysis.detection.affected_area_pct is not None
+                    else " Area estimate unavailable because no panel box was detected."
+                )
+                detection = (
+                    f'<p class="notice detector-summary">Detector: {len(defects)} possible defect(s): '
+                    f'{defect_text}.{area}</p>'
+                )
     loss = ""
     if analysis.loss.months:
         loss = f'<div class="metric"><span>Estimated loss over uploaded days</span><strong>PKR {report.loss_pkr:,.2f}</strong></div>'

@@ -103,3 +103,8 @@
 - Done — Added `demo/panel_photo_dusty.jpg` and `demo/inverter_gradual_soiling.csv` as ready-to-upload inputs, plus instructions with profile settings and observed model output.
 - Blocked — The bundled photo is a held-out rooftop-array image, not the intended single-panel close-up; the example CSV is not paired with that photo.
 - Next — Use the folder for the live demo, then complete the write-up and demo recording.
+
+## 2026-11-26 (four-class demo and clean all-clear)
+- Done — Added clean, dusty, bird-dropping, and physical-damage demo photos from the CC BY 4.0 Roboflow Panel Solar v1 archive. All four passed photo-quality checks and the current classifier/YOLO predictions agreed. Clean photo-only reports now say no photo-based maintenance action is needed; panel-only detection no longer incorrectly says the panel box is missing. Regression tests verify a clean photo cannot suppress a possible inverter step-drop warning. All 57 tests pass.
+- Blocked — These are selected examples from rooftop/detector data, not independent accuracy evidence or the intended close-up phone-photo domain. Bird droppings has no detector test-split examples; modest classifier confidence and dataset attribution are documented in `demo/README.md`.
+- Next — Use the four examples in the demo, then finish the write-up/recording and remaining external validation.

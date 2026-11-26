@@ -124,6 +124,8 @@ Grad-CAM is an explanatory overlay, not a diagnosis or a localization guarantee.
 
 In web reports, Grad-CAM and detector images are grouped under a collapsed native disclosure named **Photo visualizations**. Classification, detector, and production text stays visible without expanding the images.
 
+A Clean photo with no visible detector defects gets an all-clear recommendation only when inverter analysis has no concerning pattern and the calculated loss is zero. A clean-looking photo must not override a possible output fault or a nonzero loss estimate.
+
 ---
 
 ## Detector overlay and output-loss relationship
