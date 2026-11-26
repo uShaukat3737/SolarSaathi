@@ -98,3 +98,8 @@
 - Done — Grouped detector and Grad-CAM images under a collapsed **Photo visualizations** disclosure while keeping analysis text visible. Added regression coverage for collapsed-by-default markup and both images inside the disclosure.
 - Blocked — None for this UI change.
 - Next — Continue the Week 2 write-up/demo and remaining external validation.
+
+## 2026-11-26 (demo inputs)
+- Done — Added `demo/panel_photo_dusty.jpg` and `demo/inverter_gradual_soiling.csv` as ready-to-upload inputs, plus instructions with profile settings and observed model output.
+- Blocked — The bundled photo is a held-out rooftop-array image, not the intended single-panel close-up; the example CSV is not paired with that photo.
+- Next — Use the folder for the live demo, then complete the write-up and demo recording.
