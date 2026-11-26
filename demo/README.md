@@ -2,6 +2,12 @@
 
 These are ready-to-upload photo examples for the four SolarSaathi labels:
 
+The inverter-history demo is a three-step sequence:
+
+1. Start with no CSV, or use `inverter_gradual_soiling.csv` (June 2025).
+2. Upload `inverter_july_2025.csv`; the browser adds July to the saved June history.
+3. Upload `inverter_august_2025.csv`; the browser adds August and the chart shows all three months.
+
 | Photo | Expected classifier result | Detector result observed with the current checkpoints |
 |---|---|---|
 | `panel_photo_clean.jpg` | Clean (99.7%) | Panel found; no visible defect boxes |
@@ -11,7 +17,7 @@ These are ready-to-upload photo examples for the four SolarSaathi labels:
 
 These confidence values are observed outputs, not guarantees. Upload `panel_photo_clean.jpg` by itself to see the all-clear message. To demo output analysis, pair `panel_photo_dusty.jpg` with `inverter_gradual_soiling.csv`. The CSV contains example daily readings from June 1–30, 2025; it is not paired with the photo and does not describe the photo's household.
 
-Suggested profile: Islamabad, 5 kW, latitude 33.7, longitude 73.1, and a tariff of PKR 35/kWh. Set `SOLARSAATHI_NASA_POWER_URL` as described in the root [README](../README.md) to calculate weather-adjusted output and PKR loss. The web app starts with `inverter_gradual_soiling.csv`; later CSV uploads are saved in that browser and added by date, so a new month extends the chart and trend. A clean photo does not suppress an output warning or possible detector defect.
+Suggested profile: Islamabad, 5 kW, latitude 33.7, longitude 73.1, and a tariff of PKR 35/kWh. Set `SOLARSAATHI_NASA_POWER_URL` as described in the root [README](../README.md) to calculate weather-adjusted output and PKR loss. The web app starts with `inverter_gradual_soiling.csv`; later CSV uploads are saved in that browser and added by date, so each new month extends the chart and trend. A clean photo does not suppress an output warning or possible detector defect.
 
 ## Source and limitations
 
