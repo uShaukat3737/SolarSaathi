@@ -1,3 +1,7 @@
+- Done — Fixed multi-month inverter analysis: NASA POWER requests are now chunked for histories longer than its 62-day limit, and the July/August demo CSVs are weather-shaped for the Islamabad 5 kW profile. June → July → August now produces `possible_soiling` with an estimated demo loss of about PKR 18,271. All 63 tests pass.
+- Blocked — The shaped July/August values are synthetic presentation data, not real household meter readings; changing the demo city/profile can change the pattern.
+- Next — Restart the server, clear old SolarSaathi browser history if needed, then upload the three demo CSVs in order.
+
 - Done — Corrected the workflow so a photo-only homeowner submission no longer receives synthetic demo meter readings. The photo remains primary; real CSV readings add output trends and PKR loss, while the three demo CSVs are uploaded explicitly for presentations.
 - Blocked — RGB imagery alone cannot establish a causal PKR loss; without meter readings the report must stay visual and label findings as possible.
 - Next — Verify photo-only visual output, then run the explicit June → July → August CSV demo sequence.

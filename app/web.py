@@ -24,6 +24,7 @@ SAMPLE_DAYS = 30
 SAMPLE_DAILY_KWH_PER_KW = 4.5
 SAMPLE_TARIFF = Decimal("35")
 MIN_WEATHER_YEAR = 2001
+MAX_WEATHER_CHUNK_DAYS = 61
 LOCAL_ORIGIN_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 STATIC_DIR = Path(__file__).with_name("static")
 DEMO_CSV_PATH = Path(__file__).resolve().parent.parent / "demo" / "inverter_gradual_soiling.csv"
@@ -130,6 +131,17 @@ def load_demo_csv() -> bytes:
         raise ValueError("The bundled demo inverter CSV is unavailable.") from error
 
 
+def weather_for_range(weather, latitude: float, longitude: float, start: date, end: date):
+    """Fetch a long inverter history in NASA POWER-sized date chunks."""
+    hours = []
+    chunk_start = start
+    while chunk_start <= end:
+        chunk_end = min(end, chunk_start + timedelta(days=MAX_WEATHER_CHUNK_DAYS))
+        hours.extend(weather(latitude, longitude, chunk_start, chunk_end))
+        chunk_start = chunk_end + timedelta(days=1)
+    return hours
+
+
 def analyze_form(fields, files, weather, predict, detector, select):
     try:
         profile = PVProfile(
@@ -196,7 +208,10 @@ def analyze_form(fields, files, weather, predict, detector, select):
         raise ValueError("Configure NASA POWER before analyzing inverter readings.")
     if min(actual).year < MIN_WEATHER_YEAR:
         raise ValueError("Hourly weather is available for dates from 2001 onward.")
-    hours = weather(profile.latitude, profile.longitude, min(actual) - timedelta(days=1), max(actual))
+    hours = weather_for_range(
+        weather, profile.latitude, profile.longitude,
+        min(actual) - timedelta(days=1), max(actual),
+    )
     return analyze_output(
         actual, profile, hours, tariff=tariff, cleaning_cost=cost,
         prediction=prediction, select=select, detection=detection,

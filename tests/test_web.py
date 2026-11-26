@@ -70,6 +70,39 @@ class WebTest(unittest.TestCase):
         self.assertFalse(analysis.demo_csv_used)
         self.assertEqual([row.actual_kwh for row in analysis.days], [10.0, 12.0])
 
+    def test_long_saved_history_is_fetched_in_weather_chunks(self):
+        import json
+        from app.web import analyze_form
+
+        fields = {
+            "capacity": "5", "latitude": "33.7", "longitude": "73.1",
+            "tilt": "", "azimuth": "", "tariff": "35", "cleaning_cost": "",
+        }
+        june = "date,kwh\n" + "\n".join(
+            f"2025-06-{day:02d},10" for day in range(1, 31)
+        ) + "\n"
+        july = "date,kwh\n" + "\n".join(
+            f"2025-07-{day:02d},10" for day in range(1, 32)
+        ) + "\n"
+        august = "date,kwh\n" + "\n".join(
+            f"2025-08-{day:02d},10" for day in range(1, 32)
+        ) + "\n"
+        calls = []
+
+        def weather(latitude, longitude, start, end):
+            calls.append((start, end))
+            return []
+
+        analysis, sample = analyze_form(
+            fields, {"history_csv": json.dumps([june, july, august]).encode()},
+            weather, None, None, None,
+        )
+
+        self.assertFalse(sample)
+        self.assertEqual(analysis.days, [])
+        self.assertGreaterEqual(len(calls), 2)
+        self.assertTrue(all((end - start).days < 62 for start, end in calls))
+
     def test_profile_photo_and_csv_return_a_safe_grounded_report(self):
         from app.web import create_app
 

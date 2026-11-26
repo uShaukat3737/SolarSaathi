@@ -6,7 +6,7 @@ The inverter-history demo is an explicit three-step sequence; the app does not i
 
 1. Upload `inverter_gradual_soiling.csv` (June 2025).
 2. Upload `inverter_july_2025.csv`; the browser adds July to the saved June history.
-3. Upload `inverter_august_2025.csv`; the browser adds August and the chart shows all three months.
+3. Upload `inverter_august_2025.csv`; the browser adds August and the chart shows all three months with a continued weather-adjusted soiling signal.
 
 | Photo | Expected classifier result | Detector result observed with the current checkpoints |
 |---|---|---|
@@ -26,4 +26,5 @@ Suggested profile: Islamabad, 5 kW, latitude 33.7, longitude 73.1, and a tariff 
 - These are a few selected examples from rooftop/detector data, not an independent accuracy evaluation. Their framing does not represent the intended close-up phone photo of one panel.
 - The dusty and bird-dropping classifier confidences are modest. The bird example produces several candidate boxes; boxes are possible detections, not confirmed defects.
 - The CSV is synthetic/demo input and is not evidence that these photos caused a household production loss.
+- The July and August demo values are shaped against the Islamabad 5 kW demo weather profile so the normalized output trend is visible; they are still synthetic and not household data.
 - Checkpoints are not included here. See the root README for app setup.
