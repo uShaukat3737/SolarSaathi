@@ -140,6 +140,33 @@ class WebTest(unittest.TestCase):
         self.assertIn("cannot confirm", html.lower())
         self.assertIn("does not mean", html.lower())
 
+    def test_disagreeing_photo_models_flag_detector_boxes_as_unverified(self):
+        from app.analysis import summarize
+        from app.views import PROFILE_FIELDS, render_page
+        from pvmodel.synthetic import generate_output
+        from vision.detection import DetectionBox, DetectionSummary
+
+        start = datetime(2025, 6, 1, tzinfo=timezone.utc).date()
+        expected = {start + timedelta(days=index): 20.0 for index in range(31)}
+        analysis = summarize(
+            generate_output(expected, "soiling"),
+            tariff=Decimal("35"),
+            cleaning_cost=None,
+            prediction=SimpleNamespace(label="Bird droppings", confidence=0.9),
+            detection=DetectionSummary(
+                DetectionBox("panel", 0.95, 0, 0, 100, 100),
+                (DetectionBox("cracked", 0.82, 10, 10, 50, 60),),
+                20.0,
+            ),
+        )
+
+        html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
+
+        self.assertIn("classifier suggests Bird droppings", html)
+        self.assertIn("detector marked possible cracking", html)
+        self.assertIn("may be false positives", html)
+        self.assertNotIn("visible cracking could be a contributor", html)
+
     def test_photo_only_does_not_invent_an_output_loss(self):
         from app.analysis import summarize
         from app.views import PROFILE_FIELDS, render_page
