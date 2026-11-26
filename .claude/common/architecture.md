@@ -43,7 +43,8 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **genai/report.py** | Retrieves ≤ 3 passages through the vector database, applies label/pattern safety boosts, builds `MaintenanceReport`, and gives a Clean photo an all-clear only when there are no detector defects, output issue, or calculated loss |
 | **genai/hosted.py** | Optional Groq-compatible report-writer client (`SOLARSAATHI_LLM_URL/MODEL/API_KEY`); structured JSON, response limits, and no redirects |
 | **genai/vlm.py** | Optional Groq-compatible vision client (`SOLARSAATHI_VLM_MODEL/API_KEY`); returns only allowlisted visual observations and never calculates loss or maintenance action |
-| **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, panel verification before classification, classifier-led defect localization, collapsed photo-visualization disclosure, alert/reminder sidebar (browser-local schedule), sample run, chart, security headers, escaped output |
+| **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, panel verification before classification, classifier-led defect localization, collapsed photo-visualization disclosure, alert/reminder sidebar (browser-local schedule), sample run, chart, PDF download link, security headers, escaped output |
+| **app/pdf_report.py** | ReportLab PDF renderer using the already validated `Analysis`; includes findings, VLM evidence, loss tables, output rows, recommendations, and RAG source links |
 | **app/__main__.py** | `serve` and `report` subcommands |
 
 ## Colab notebook (`notebooks/train_classifier.ipynb`, 18 cells)

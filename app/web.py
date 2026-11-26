@@ -7,10 +7,11 @@ import json
 import logging
 from pathlib import Path
 from urllib.error import URLError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from app.analysis import analyze_output, summarize
+from app.pdf_report import build_pdf
 from app.views import render_page
 from pvmodel.expected_yield import PVProfile, SOUTH_AZIMUTH
 from pvmodel.inverter_csv import parse_inverter_csv
@@ -234,6 +235,15 @@ def analyze_form(fields, files, weather, predict, detector, select, writer=None,
 
 
 def create_app(*, weather=None, predict=None, detector=None, select=None, writer=None, describe=None):
+    report_tokens = {}
+
+    def remember_report(analysis, sample):
+        token = uuid4().hex
+        report_tokens[token] = (analysis, sample)
+        while len(report_tokens) > 12:
+            report_tokens.pop(next(iter(report_tokens)))
+        return token
+
     def application(environ, start_response):
         path, method = environ.get("PATH_INFO", "/"), environ.get("REQUEST_METHOD", "GET")
         status, content_type = "200 OK", "text/html; charset=utf-8"
@@ -244,6 +254,14 @@ def create_app(*, weather=None, predict=None, detector=None, select=None, writer
         elif path in ASSETS and method == "GET" and (STATIC_DIR / Path(path).name).is_file():
             body = (STATIC_DIR / Path(path).name).read_bytes()
             content_type = ASSETS[path]
+        elif path == "/report.pdf" and method == "GET":
+            token = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=False).get("token", [""])[0]
+            saved = report_tokens.get(token)
+            if not saved:
+                status, content_type, body = "404 Not Found", "text/plain; charset=utf-8", b"Report not found or expired."
+            else:
+                body = build_pdf(saved[0], sample=saved[1])
+                content_type = "application/pdf"
         elif path == "/" and method in ("GET", "POST"):
             if method == "POST":
                 try:
@@ -271,10 +289,14 @@ def create_app(*, weather=None, predict=None, detector=None, select=None, writer
                     request_id = uuid4().hex
                     LOGGER.warning("Analysis source unavailable", extra={"request_id": request_id, "reason_type": type(failure).__name__})
                     status, error = "503 Service Unavailable", f"An analysis source is temporarily unavailable. Reference {request_id}."
-            body = render_page(fields, analysis, sample=sample, error=error).encode("utf-8")
+            pdf_token = remember_report(analysis, sample) if analysis is not None and not error else None
+            body = render_page(fields, analysis, sample=sample, error=error, pdf_token=pdf_token).encode("utf-8")
         else:
             status, content_type, body = "404 Not Found", "text/plain; charset=utf-8", b"Page not found."
-        start_response(status, [("Content-Type", content_type), ("Content-Length", str(len(body))), *SECURITY_HEADERS])
+        headers = [("Content-Type", content_type), ("Content-Length", str(len(body))), *SECURITY_HEADERS]
+        if path == "/report.pdf" and status == "200 OK":
+            headers.append(("Content-Disposition", 'attachment; filename="solar-saathi-report.pdf"'))
+        start_response(status, headers)
         return [body]
 
     return application

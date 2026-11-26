@@ -18,7 +18,7 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 |---|---|
 | **Core** | Fine-tuned 4-label classifier, NASA POWER client + PV model, inverter CSV analysis, rupee loss, RAG-grounded English report, web app, evaluation |
 | **Additional** | Urdu reports, Grad-CAM, photo quality checks, VLM description |
-| **Future work** | Thermal detection (InfraredSolarModules), installer dashboard, PDF export |
+| **Future work** | Thermal detection (InfraredSolarModules), installer dashboard, advanced monitoring |
 
 **Cut order if behind:** Grad-CAM → Urdu → photo quality checks. **Never cut** the output-gap check or the evaluation.
 
@@ -39,8 +39,8 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 | Classifier | ResNet-18 baseline, fair three-backbone benchmark, visual-grouped leakage check, resumable checkpoints | ✓ (EfficientNetV2-S promoted; 0.838 ordinary test / 0.807 grouped proxy macro F1) |
 | PV model | NASA POWER client with disk cache, NOCT expected yield, inverter CSV parser | ✓ |
 | Anomaly + loss | Pattern rules, synthetic fault generator, monthly PKR loss + cleaning break-even | ✓ |
-| GenAI | Curated knowledge base, retrieval, report builder, optional hosted LLM guidance selection | ✓ (hosted path untested live) |
-| App | Stdlib HTTPS web app + `report` CLI, upload flow, chart | ✓ |
+| GenAI | Curated knowledge base, vector retrieval, guarded hosted VLM/LLM reports, English/Urdu output | ✓ (live English and Urdu paths verified) |
+| App | Stdlib HTTPS web app + `report` CLI, upload flow, chart, downloadable PDF report | ✓ |
 | Colab | Notebook with Drive checkpoints, GitHub/ZIP checkout, emergency export/restore | ✓ |
 | Detection | YOLOv8m trained/evaluated and wired into the app: held-out test mAP@50 0.954 / mAP@50-95 0.822 (no `bird_drop` in test split) | ✓ |
 | Local setup | RTX 3080 `.venv`, restartable logged runner `vision.run_stages`, fsynced checkpoints, Colab artifacts in `runs/week-1/` and `checkpoints/` | ✓ |

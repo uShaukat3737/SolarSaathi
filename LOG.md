@@ -168,3 +168,6 @@
 - Done — Final local demo verification completed on 2026-11-26: `demo/panel_photo_dusty.jpg` + `demo/inverter_july_2025.csv` produced the guarded VLM cross-check, hosted English report, visible vector-RAG mode, and calculated PKR loss; the same submission with `language=ur` produced the Urdu RTL report. The complete suite passed 72/72 tests, and the dashboard was visually checked in Chrome.
 - Next — Remaining work is evidence and presentation rather than core implementation: record the demo, capture classifier/domain-shift limitations, document the proposal-to-implementation mapping, and complete customer interviews/validation if required by the proposal.
 
+- Done — Implemented downloadable PDF reports from the validated browser analysis. The report includes findings, recommendation, VLM cross-check, PKR loss and output tables, RAG sources, safety note, page numbering, and Urdu text shaping. The local sample download route passed automated coverage and the rendered PDF page was visually inspected.
+- Blocked — PDF export is local-process scoped: links expire when the server restarts or after the bounded in-memory cache rotates. No persistent report archive was requested.
+- Next — Finish the demo/write-up; optional future work remains thermal imaging, installer dashboard, and advanced monitoring.

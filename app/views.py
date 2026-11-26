@@ -418,7 +418,7 @@ def _notification_sidebar(analysis: Analysis | None) -> str:
     </aside>"""
 
 
-def render_page(fields, analysis, *, sample: bool, error: str) -> str:
+def render_page(fields, analysis, *, sample: bool, error: str, pdf_token: str | None = None) -> str:
     results = result_sections(analysis, sample=sample) if analysis is not None else ""
     error_notice = f'<p class="error" role="alert">{escape(error)}</p>' if error else ""
     return f"""<!doctype html>
@@ -457,6 +457,7 @@ def render_page(fields, analysis, *, sample: bool, error: str) -> str:
         </div>
       </form>
       {results}
+      {f'<p class="report-download"><a class="button secondary" href="/report.pdf?token={escape(pdf_token)}" download>Download PDF report</a></p>' if pdf_token else ""}
     </div>
     {_notification_sidebar(analysis)}
   </main>

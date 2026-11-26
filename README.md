@@ -49,6 +49,8 @@ Logs and checkpoints go to `runs/week-1/` (gitignored). The app reads `checkpoin
 
 The browser app, CSV analysis, and sample report use Python’s standard library. Photo inference uses a Colab checkpoint, PyTorch, torchvision, and the approved packages in `requirements.txt`. The local sample works with Python alone.
 
+Completed analyses expose a **Download PDF report** link. The PDF is generated from the same validated analysis object as the browser result and includes the recommendation, VLM evidence, loss summary, daily output table, and retrieved maintenance sources. The download token is short-lived and kept in the local server process.
+
 ```sh
 python3 -m app report --sample
 ```
