@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from wsgiref.util import setup_testing_defaults
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from pvmodel.expected_yield import WeatherHour
 
@@ -23,7 +23,12 @@ class WebTest(unittest.TestCase):
         fields = {"capacity": "1", "city": "<script>", "latitude": "33.7", "longitude": "73.1", "tilt": "0", "tariff": "20"}
         parts = [(f'--fixture\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n').encode() for name, value in fields.items()]
         photo = BytesIO()
-        Image.effect_noise((224, 224), 50).convert("RGB").save(photo, format="PNG")
+        panel = Image.new("RGB", (448, 448), (20, 38, 58))
+        draw = ImageDraw.Draw(panel)
+        for coordinate in range(0, 449, 56):
+            draw.line((coordinate, 0, coordinate, 448), fill=(190, 200, 205), width=3)
+            draw.line((0, coordinate, 448, coordinate), fill=(190, 200, 205), width=3)
+        panel.save(photo, format="PNG")
         photo_bytes = photo.getvalue()
         parts.extend([
             b'--fixture\r\nContent-Disposition: form-data; name="csv"; filename="output.csv"\r\n\r\ndate,kwh\n2025-06-01,1\n\r\n',
@@ -41,11 +46,68 @@ class WebTest(unittest.TestCase):
 
         self.assertEqual(status[0][0], "200 OK")
         self.assertIn("frame-ancestors 'none'", status[0][1]["Content-Security-Policy"])
+        self.assertIn("img-src 'self' data:", status[0][1]["Content-Security-Policy"])
         self.assertIn("PKR 164.50", response)
         self.assertIn("qualified solar technician", response)
         self.assertIn("86.0%", response)
         self.assertIn("&lt;script&gt;", response)
         self.assertNotIn("<script>", response)
+
+    def test_rejects_noise_before_calling_classifier_or_detector(self):
+        from app.web import analyze_form
+
+        image = BytesIO()
+        Image.effect_noise((224, 224), 30).convert("RGB").save(image, format="PNG")
+        calls = []
+
+        def predict(_):
+            calls.append("classifier")
+
+        class FakeDetector:
+            def detect(self, _):
+                calls.append("detector")
+
+        fields = {
+            "capacity": "5", "latitude": "33.7", "longitude": "73.1",
+            "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": "",
+        }
+
+        with self.assertRaisesRegex(ValueError, "could not identify a solar panel"):
+            analyze_form(fields, {"photo": image.getvalue()}, None, predict, FakeDetector(), None)
+
+        self.assertEqual(calls, [])
+
+    def test_detector_must_find_a_panel_before_running_classifier(self):
+        from app.web import analyze_form
+        from vision.detection import DetectionSummary
+
+        image = BytesIO()
+        panel = Image.new("RGB", (448, 448), (20, 38, 58))
+        draw = ImageDraw.Draw(panel)
+        for coordinate in range(0, 449, 56):
+            draw.line((coordinate, 0, coordinate, 448), fill=(190, 200, 205), width=3)
+            draw.line((0, coordinate, 448, coordinate), fill=(190, 200, 205), width=3)
+        panel.save(image, format="PNG")
+        calls = []
+
+        def predict(_):
+            calls.append("classifier")
+            return SimpleNamespace(label="Clean", confidence=0.9)
+
+        class FakeDetector:
+            def detect(self, _):
+                calls.append("detector")
+                return DetectionSummary(None, (), None)
+
+        fields = {
+            "capacity": "5", "latitude": "33.7", "longitude": "73.1",
+            "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": "",
+        }
+
+        with self.assertRaisesRegex(ValueError, "could not find a solar panel"):
+            analyze_form(fields, {"photo": image.getvalue()}, None, predict, FakeDetector(), None)
+
+        self.assertEqual(calls, ["detector"])
 
     def test_photo_defect_area_is_linked_cautiously_to_inverter_loss(self):
         from app.analysis import summarize
