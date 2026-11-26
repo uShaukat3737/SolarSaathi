@@ -88,3 +88,8 @@
 - Done — Added a noise-like image-structure check before either photo model, plus YOLO panel verification before classifier inference. Uploaded a real held-out bird-droppings panel photo in the app: the classifier predicted Bird droppings; YOLO found a panel and returned six possible-cracking boxes (4.32% combined box area). A noise-only upload displayed a clear re-upload message and did not invoke either model. The real photo, detector overlay, and Grad-CAM loaded in the browser; all 52 tests pass.
 - Blocked — The possible-cracking boxes on this bird-droppings example appear to be detector false positives. This single qualitative run is not an accuracy estimate.
 - Next — Investigate detector class confusion and continue the Week 2 write-up/demo and remaining external validation.
+
+## 2026-11-26 (notification sidebar)
+- Done — Added a responsive sidebar with alerts from the latest analysis and browser-local routine check-up reminders. Browser testing verified a custom interval persists after reload, the next-due date is calculated correctly, and the sidebar works in desktop and mobile layouts. All 54 tests pass.
+- Blocked — Reminder schedules are specific to this browser and appear only when the app is opened; there is no push notification or account sync. Alerts summarize only the latest analysis.
+- Next — Continue the Week 2 write-up/demo and remaining external validation.

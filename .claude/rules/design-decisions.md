@@ -130,6 +130,12 @@ The app draws the optional YOLO panel and possible-defect boxes over a bounded J
 
 ---
 
+## Browser-local notification sidebar
+
+The sidebar summarizes alerts from the latest analysis and lets the user set a check-up interval and last completed date. Its schedule is stored in this browser's local storage; it is not linked to an account and does not send notifications while the app is closed. The editable 30-day starting interval is a convenience, not maintenance advice.
+
+---
+
 ## Licensing
 
 The Kaggle photo set is **CC BY-NC-SA 4.0** (non-commercial). Fine for the course; a commercial launch would retrain on cleared photos. State it once in reports/write-ups — the user cares about performance, not commercial readiness.

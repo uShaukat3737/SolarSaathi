@@ -264,6 +264,69 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     </section>"""
 
 
+def _notification_sidebar(analysis: Analysis | None) -> str:
+    alerts: list[tuple[str, str]] = []
+    if analysis is None:
+        alerts.append(("Ready", "Run an analysis to see photo and inverter alerts here."))
+    else:
+        report = analysis.report
+        if report.label and report.label != "Clean":
+            confidence = f" ({report.confidence:.1%} confidence)" if report.confidence is not None else ""
+            alerts.append(("Photo", f"Classifier suggests {report.label.lower()}{confidence}."))
+
+        if analysis.days:
+            if analysis.assessment.pattern == "no_pattern":
+                alerts.append(("Production", "No unusual output pattern was flagged."))
+            else:
+                alerts.append(("Production", report.pattern + "."))
+            if analysis.loss.months and analysis.loss.total_pkr > 0:
+                alerts.append(("Estimated loss", f"PKR {analysis.loss.total_pkr:,.2f} over the uploaded dates."))
+            if analysis.assessment.outage_days:
+                count = len(analysis.assessment.outage_days)
+                alerts.append(("Outages", f"{count} zero-output day(s) were excluded from estimates."))
+        if analysis.missing_weather_days:
+            count = len(analysis.missing_weather_days)
+            alerts.append(("Weather", f"Incomplete weather data was skipped for {count} date(s)."))
+
+        if _detector_disagreement(analysis):
+            alerts.append(("Photo location", "Models disagree; defect boxes are hidden."))
+        if not alerts:
+            alerts.append(("Status", "No active alerts in this analysis."))
+
+    alert_items = "".join(
+        f'<li class="notification-item"><strong>{escape(title)}</strong><span>{escape(message)}</span></li>'
+        for title, message in alerts
+    )
+    return f"""
+    <aside class="notification-sidebar" aria-labelledby="notifications-title">
+      <section class="card" aria-labelledby="notifications-title">
+        <h2 id="notifications-title">Notifications</h2>
+        <h3>Latest alerts</h3>
+        <ul class="notification-list">{alert_items}</ul>
+      </section>
+      <section class="card" aria-labelledby="routine-title">
+        <h2 id="routine-title">Routine check-ups</h2>
+        <p class="sidebar-description">Choose your interval and record the last check-up. The 30-day starting value is editable; follow your system’s maintenance guidance.</p>
+        <form id="reminder-form" class="reminder-form">
+          <label for="reminder-interval">Reminder interval (days)
+            <input id="reminder-interval" name="interval_days" type="number" min="1" step="1" value="30" required>
+          </label>
+          <label for="last-checkup-date">Last check-up date
+            <input id="last-checkup-date" name="last_completed" type="date">
+          </label>
+          <div class="reminder-actions">
+            <button type="submit">Save schedule</button>
+            <button id="mark-checkup-done" type="button" class="secondary">Mark check-up done today</button>
+          </div>
+        </form>
+        <p id="reminder-status" class="reminder-status" aria-live="polite">
+          Add the last check-up date, or mark one done today, to schedule a reminder.
+        </p>
+        <p class="sidebar-note">Saved in this browser. Reminders appear when you open the app; they are not sent while it is closed.</p>
+      </section>
+    </aside>"""
+
+
 def render_page(fields, analysis, *, sample: bool, error: str) -> str:
     results = result_sections(analysis, sample=sample) if analysis is not None else ""
     error_notice = f'<p class="error" role="alert">{escape(error)}</p>' if error else ""
@@ -276,30 +339,33 @@ def render_page(fields, analysis, *, sample: bool, error: str) -> str:
 </head>
 <body>
   <header class="top"><div class="wrap"><a class="brand" href="/">SolarSaathi</a></div></header>
-  <main class="wrap">
-    <div class="intro"><h1>Solar panel health check</h1>
-    <p>Check a panel photo, compare inverter output with expected generation, and get a maintenance report.</p></div>
-    {error_notice}
-    <form method="post" enctype="multipart/form-data" id="analysis-form">
-      <section class="card" aria-labelledby="profile-title">
-        <h2 id="profile-title">System profile</h2><div class="profile-grid">{profile_inputs(fields)}</div>
-      </section>
-      <div class="upload-grid">
-        <section class="card" aria-labelledby="photo-title">
-          <h2 id="photo-title">Panel photo</h2>
-          <label>Upload a close-up of one panel<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <main class="wrap dashboard-layout">
+    <div class="dashboard-content">
+      <div class="intro"><h1>Solar panel health check</h1>
+      <p>Check a panel photo, compare inverter output with expected generation, and get a maintenance report.</p></div>
+      {error_notice}
+      <form method="post" enctype="multipart/form-data" id="analysis-form">
+        <section class="card" aria-labelledby="profile-title">
+          <h2 id="profile-title">System profile</h2><div class="profile-grid">{profile_inputs(fields)}</div>
         </section>
-        <section class="card" aria-labelledby="csv-title">
-          <h2 id="csv-title">Inverter readings</h2>
-          <label>Upload a CSV with dates and energy in kWh<input name="csv" type="file" accept=".csv,text/csv"></label>
-        </section>
-      </div>
-      <div class="actions">
-        <button type="submit" name="mode" value="analyze">Analyze system</button>
-        <button type="submit" name="mode" value="sample" class="secondary">Run sample</button>
-      </div>
-    </form>
-    {results}
+        <div class="upload-grid">
+          <section class="card" aria-labelledby="photo-title">
+            <h2 id="photo-title">Panel photo</h2>
+            <label>Upload a close-up of one panel<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          </section>
+          <section class="card" aria-labelledby="csv-title">
+            <h2 id="csv-title">Inverter readings</h2>
+            <label>Upload a CSV with dates and energy in kWh<input name="csv" type="file" accept=".csv,text/csv"></label>
+          </section>
+        </div>
+        <div class="actions">
+          <button type="submit" name="mode" value="analyze">Analyze system</button>
+          <button type="submit" name="mode" value="sample" class="secondary">Run sample</button>
+        </div>
+      </form>
+      {results}
+    </div>
+    {_notification_sidebar(analysis)}
   </main>
 </body>
 </html>"""

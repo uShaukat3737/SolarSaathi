@@ -41,7 +41,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **genai/kb.py** | Curated passages from Canadian Solar, DOE, NREL with source URLs |
 | **genai/report.py** | Retrieves ≤ 3 passages by label/pattern, builds `MaintenanceReport` |
 | **genai/hosted.py** | Optional chat-completions client (`SOLARSAATHI_LLM_URL/MODEL/API_KEY`), no redirects, response size cap |
-| **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, panel verification before classification, labeled detector overlay, cautious photo/output explanation, sample run, chart, security headers, escaped output |
+| **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, panel verification before classification, classifier-led defect localization, alert/reminder sidebar (browser-local schedule), sample run, chart, security headers, escaped output |
 | **app/__main__.py** | `serve` and `report` subcommands |
 
 ## Colab notebook (`notebooks/train_classifier.ipynb`, 18 cells)

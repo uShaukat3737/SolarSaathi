@@ -21,6 +21,113 @@ function storeProfile(form) {
   }
 }
 
+function setupReminder() {
+  const form = document.querySelector("#reminder-form");
+  if (!form) return;
+
+  const interval = form.elements.namedItem("interval_days");
+  const lastCompleted = form.elements.namedItem("last_completed");
+  const status = document.querySelector("#reminder-status");
+  const markDone = document.querySelector("#mark-checkup-done");
+  const key = "solarsaathi.reminders.v1";
+
+  function parseDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return null;
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return date.getFullYear() === Number(match[1])
+      && date.getMonth() === Number(match[2]) - 1
+      && date.getDate() === Number(match[3]) ? date : null;
+  }
+
+  function dateInputValue(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
+
+  function dayNumber(date) {
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+  }
+
+  function scheduleMessage() {
+    const days = Number(interval.value);
+    const lastDate = parseDate(lastCompleted.value);
+    if (!Number.isSafeInteger(days) || days < 1) return "Enter a whole-number interval of at least one day.";
+    if (!lastDate) return "Add the last check-up date, or mark one done today, to schedule a reminder.";
+
+    const today = new Date();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (dayNumber(lastDate) > dayNumber(todayStart)) return "The last check-up date cannot be in the future.";
+
+    const due = new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate() + days);
+    const remaining = dayNumber(due) - dayNumber(todayStart);
+    const formatted = due.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    if (remaining < 0) return `Routine check-up overdue since ${formatted} (${Math.abs(remaining)} days ago).`;
+    if (remaining === 0) return "Routine check-up is due today.";
+    return `Next routine check-up: ${formatted} (in ${remaining} days).`;
+  }
+
+  function saveReminder(event) {
+    event.preventDefault();
+    const days = Number(interval.value);
+    const lastDate = parseDate(lastCompleted.value);
+    if (!Number.isSafeInteger(days) || days < 1) {
+      status.textContent = "Enter a whole-number interval of at least one day.";
+      interval.focus();
+      return;
+    }
+    if (!lastDate) {
+      status.textContent = "Choose a valid last check-up date, or mark one done today.";
+      lastCompleted.focus();
+      return;
+    }
+
+    const today = new Date();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (dayNumber(lastDate) > dayNumber(todayStart)) {
+      status.textContent = "The last check-up date cannot be in the future.";
+      lastCompleted.focus();
+      return;
+    }
+
+    try {
+      window.localStorage.setItem(key, JSON.stringify({
+        intervalDays: days,
+        lastCompletedDate: lastCompleted.value,
+      }));
+      status.textContent = `Reminder saved in this browser. ${scheduleMessage()}`;
+    } catch (error) {
+      console.warn("SolarSaathi reminder could not be saved in this browser", error.name);
+      status.textContent = "Could not save the reminder in this browser. Check-up settings will not persist.";
+    }
+  }
+
+  try {
+    const savedValue = window.localStorage.getItem(key);
+    if (savedValue) {
+      const saved = JSON.parse(savedValue);
+      if (!Number.isSafeInteger(saved?.intervalDays)
+        || saved.intervalDays < 1
+        || !parseDate(saved.lastCompletedDate)) {
+        throw new TypeError("Invalid saved reminder schedule");
+      }
+      interval.value = String(saved.intervalDays);
+      lastCompleted.value = saved.lastCompletedDate;
+    }
+    status.textContent = scheduleMessage();
+  } catch (error) {
+    console.warn("SolarSaathi reminder settings could not be loaded", error.name);
+    status.textContent = "Could not load the saved reminder. Check the interval and last check-up date, then save again.";
+  }
+
+  form.addEventListener("submit", saveReminder);
+  markDone.addEventListener("click", () => {
+    lastCompleted.value = dateInputValue(new Date());
+    form.requestSubmit();
+  });
+}
+
 function drawChart(canvas, rows) {
   const context = canvas.getContext("2d");
   if (!context || rows.length === 0) return;
@@ -87,5 +194,6 @@ function drawChart(canvas, rows) {
 
 const form = document.querySelector("#analysis-form");
 if (form) storeProfile(form);
+setupReminder();
 const chart = document.querySelector("#output-chart");
 if (chart) drawChart(chart, [...document.querySelectorAll("#output-table tbody tr")]);
