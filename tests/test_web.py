@@ -204,6 +204,27 @@ class WebTest(unittest.TestCase):
         self.assertIn("No inverter readings were uploaded", html)
         self.assertNotIn("Estimated loss over uploaded days", html)
 
+    def test_clean_photo_with_panel_only_detection_says_all_is_good(self):
+        from app.analysis import summarize
+        from app.views import PROFILE_FIELDS, render_page
+        from vision.detection import DetectionBox, DetectionSummary
+
+        analysis = summarize(
+            [],
+            tariff=Decimal("35"),
+            cleaning_cost=None,
+            prediction=SimpleNamespace(label="Clean", confidence=0.99),
+            detection=DetectionSummary(
+                DetectionBox("panel", 0.96, 0, 0, 100, 100), (), None, b"\xff\xd8test-overlay"
+            ),
+        )
+
+        html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
+
+        self.assertIn("The panel looks clean. All is good; no maintenance action is needed based on this photo.", html)
+        self.assertIn("Panel found; no visible defects were detected.", html)
+        self.assertNotIn("no panel box was detected", html.lower())
+
     def test_missing_weather_does_not_claim_inverter_data_was_missing(self):
         from app.analysis import summarize
         from app.views import PROFILE_FIELDS, render_page

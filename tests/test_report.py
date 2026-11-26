@@ -6,6 +6,33 @@ from pvmodel.loss import LossEstimate
 
 
 class ReportTest(unittest.TestCase):
+    def test_clean_photo_with_no_output_issue_says_no_action_is_needed(self):
+        from genai.report import build_report
+
+        report = build_report(
+            Assessment("insufficient_data", (), 0),
+            LossEstimate({}, Decimal("0"), "monitor"),
+            label="Clean",
+            confidence=0.99,
+        )
+
+        self.assertEqual(
+            report.recommendation,
+            "The panel looks clean. All is good; no maintenance action is needed based on this photo.",
+        )
+
+    def test_clean_photo_does_not_override_a_production_fault(self):
+        from genai.report import build_report
+
+        report = build_report(
+            Assessment("possible_step_drop", (), 6),
+            LossEstimate({}, Decimal("120"), "call_technician"),
+            label="Clean",
+            confidence=0.99,
+        )
+
+        self.assertIn("qualified solar technician", report.recommendation)
+
     def test_unknown_model_guidance_cannot_replace_figures_or_electrical_recommendation(self):
         from genai.report import build_report
 
