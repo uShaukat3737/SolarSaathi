@@ -42,6 +42,7 @@ def summarize(
     detection: DetectionSummary | None = None,
     demo_csv_used: bool = False,
     history_csv_used: bool = False,
+    language: str = "en",
 ) -> Analysis:
     assessment = assess_pattern(days)
     loss = calculate_loss(days, assessment, tariff=tariff, cleaning_cost=cleaning_cost)
@@ -53,6 +54,7 @@ def summarize(
         confidence=confidence,
         detector_has_defects=bool(detection and detection.defects),
         select=select,
+        language=language,
     )
     gradcam_png = getattr(prediction, "gradcam_png", None) if prediction else None
     return Analysis(
@@ -73,6 +75,7 @@ def analyze_output(
     detection: DetectionSummary | None = None,
     demo_csv_used: bool = False,
     history_csv_used: bool = False,
+    language: str = "en",
 ) -> Analysis:
     weather_by_day: dict[date, dict[int, WeatherHour]] = defaultdict(dict)
     for reading in weather:
@@ -92,4 +95,5 @@ def analyze_output(
         days, tariff=tariff, cleaning_cost=cleaning_cost, prediction=prediction, select=select,
         missing_weather_days=tuple(missing), detection=detection,
         demo_csv_used=demo_csv_used, history_csv_used=history_csv_used,
+        language=language,
     )

@@ -30,7 +30,7 @@ STATIC_DIR = Path(__file__).with_name("static")
 DEMO_CSV_PATH = Path(__file__).resolve().parent.parent / "demo" / "inverter_gradual_soiling.csv"
 ASSETS = {"/static/dashboard.css": "text/css", "/static/dashboard.js": "text/javascript"}
 DEMO_CSV_ROUTE = "/demo/inverter_gradual_soiling.csv"
-DEFAULTS = {"city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}
+DEFAULTS = {"city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": "", "language": "en"}
 SECURITY_HEADERS = (
     ("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"),
     ("X-Frame-Options", "DENY"),
@@ -154,6 +154,9 @@ def analyze_form(fields, files, weather, predict, detector, select):
     if profile.capacity_kw > 10_000:
         raise ValueError("Enter a rooftop system capacity up to 10,000 kW.")
     sample = fields.get("mode") == "sample"
+    language = fields.get("language", "en")
+    if language not in {"en", "ur"}:
+        raise ValueError("Choose English or Urdu for the report.")
     demo_csv_used = False
     history_csv_used = bool(files.get("history_csv"))
     history = {}
@@ -170,7 +173,7 @@ def analyze_form(fields, files, weather, predict, detector, select):
     cost = form_number(fields["cleaning_cost"], "cleaning cost", maximum=100_000_000) if fields["cleaning_cost"] else None
     if sample:
         expected = {date(2025, 6, 1) + timedelta(days=index): profile.capacity_kw * SAMPLE_DAILY_KWH_PER_KW for index in range(SAMPLE_DAYS)}
-        return summarize(generate_output(expected, "soiling"), tariff=tariff, cleaning_cost=cost), True
+        return summarize(generate_output(expected, "soiling"), tariff=tariff, cleaning_cost=cost, language=language), True
     if not files.get("photo") and not files.get("csv") and not history:
         raise ValueError("Upload a panel photo or inverter CSV to analyze your system.")
     prediction = None
@@ -203,6 +206,7 @@ def analyze_form(fields, files, weather, predict, detector, select):
         return summarize(
             [], tariff=tariff, cleaning_cost=cost, prediction=prediction,
             select=select, detection=detection,
+            language=language,
         ), False
     if weather is None:
         raise ValueError("Configure NASA POWER before analyzing inverter readings.")
@@ -216,6 +220,7 @@ def analyze_form(fields, files, weather, predict, detector, select):
         actual, profile, hours, tariff=tariff, cleaning_cost=cost,
         prediction=prediction, select=select, detection=detection,
         demo_csv_used=demo_csv_used, history_csv_used=history_csv_used,
+        language=language,
     ), False
 
 

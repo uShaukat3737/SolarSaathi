@@ -1,3 +1,7 @@
+- Done — Added the proposal's English/Urdu report choice. The web form now includes a language selector; Urdu reports render right-to-left with translated photo findings, output-pattern findings, PKR explanations, and recommended actions, while all loss arithmetic and source selection remain code-controlled. Added regression coverage and verified a live Urdu photo submission. The full suite passes with 66 tests.
+- Blocked — Retrieved maintenance-source excerpts remain in their original English wording; the core report narrative and recommendation are translated.
+- Next — Finish the write-up and demo recording, showing both language options.
+
 - Done — Verified the local `.env` Groq configuration with `openai/gpt-oss-20b`. Fixed Groq rejecting Python's default user agent, updated the hosted client to identify itself, and changed the fallback model to the current Groq model. Restarted the HTTPS server and completed a live dusty-panel photo + July CSV submission; the browser report returned inverter output/loss results and explicitly showed hosted RAG mode. The full suite passes with 64 tests.
 - Blocked — The classifier/detector still need stronger independent close-up domain-shift evidence; the live demo verification does not change the grouped-split accuracy limitation.
 - Next — Finish the write-up and demo recording, and document detector false positives and the absence of a report-ready external four-class evaluation.

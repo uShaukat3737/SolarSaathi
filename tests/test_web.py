@@ -11,6 +11,20 @@ from pvmodel.expected_yield import WeatherHour
 
 
 class WebTest(unittest.TestCase):
+    def test_urdu_report_is_rtl_and_has_language_selector(self):
+        from app.analysis import summarize
+        from app.views import render_page
+
+        analysis = summarize(
+            [], tariff=Decimal("35"), cleaning_cost=None,
+            prediction=SimpleNamespace(label="Dusty", confidence=0.8), language="ur",
+        )
+        html = render_page({"language": "ur", "city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}, analysis, sample=False, error="")
+
+        self.assertIn('<html lang="ur" dir="rtl">', html)
+        self.assertIn('name="language"', html)
+        self.assertIn("نگرانی جاری رکھیں", html)
+
     def test_photo_only_does_not_inject_demo_meter_readings(self):
         from app.web import DEFAULTS, analyze_form
 

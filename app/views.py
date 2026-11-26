@@ -37,6 +37,17 @@ def profile_inputs(fields: dict[str, str]) -> str:
     )
 
 
+def language_input(fields: dict[str, str]) -> str:
+    language = fields.get("language", "en")
+    return (
+        '<label for="report-language">Report language'
+        '<select id="report-language" name="language">'
+        f'<option value="en" {"selected" if language == "en" else ""}>English</option>'
+        f'<option value="ur" {"selected" if language == "ur" else ""}>اردو (Urdu)</option>'
+        '</select></label>'
+    )
+
+
 def output_table(analysis: Analysis) -> str:
     if not analysis.days:
         return ""
@@ -61,6 +72,12 @@ def _defect_name(class_name: str) -> str:
     return DETECTION_LABELS.get(class_name, class_name.replace("_", " "))
 
 
+def _label_name(label: str | None, language: str) -> str | None:
+    if language == "ur":
+        return {"Clean": "صاف", "Dusty": "گرد آلود", "Bird droppings": "پرندوں کی بیٹ", "Physical damage": "جسمانی نقصان"}.get(label, label)
+    return label
+
+
 def _detector_disagreement(analysis: Analysis) -> tuple[str, tuple[str, ...]] | None:
     detection = analysis.detection
     label = analysis.report.label
@@ -75,6 +92,8 @@ def _detector_disagreement(analysis: Analysis) -> tuple[str, tuple[str, ...]] | 
 
 
 def _photo_output_explanation(analysis: Analysis) -> str:
+    if analysis.report.language == "ur":
+        return _photo_output_explanation_urdu(analysis)
     detection = analysis.detection
     defects = detection.defects if detection else ()
     disagreement = _detector_disagreement(analysis)
@@ -172,15 +191,43 @@ def _photo_output_explanation(analysis: Analysis) -> str:
     return f'<p class="photo-output-explanation">{observation} {relationship}{coverage_note}</p>'
 
 
+def _photo_output_explanation_urdu(analysis: Analysis) -> str:
+    label = _label_name(analysis.report.label, "ur") or ""
+    defects = analysis.detection.defects if analysis.detection else ()
+    disagreement = _detector_disagreement(analysis)
+    names = ", ".join({"bird_drop": "پرندوں کی بیٹ", "cracked": "دراڑ", "dusty": "گرد و غبار"}.get(item.class_name, item.class_name) for item in defects)
+    if disagreement:
+        observation = f"تصویر کا ماڈل ممکنہ {label} بتاتا ہے، لیکن ڈیٹیکٹر نے ممکنہ {names} نشان زد کیا ہے۔ دونوں ماڈل متفق نہیں، اس لیے خرابی کی جگہ نہیں دکھائی گئی۔"
+    elif defects:
+        area = f" پینل کے رقبے کا تقریباً {analysis.detection.affected_area_pct:.1f}% باکس میں آیا ہے۔" if analysis.detection.affected_area_pct is not None else ""
+        observation = f"ڈیٹیکٹر نے ممکنہ خرابی: {names} نشان زد کی۔{area}"
+    elif label and label != "صاف":
+        observation = f"تصویر کا ماڈل ممکنہ {label} بتاتا ہے؛ خرابی کی جگہ دکھانے کے لیے باکس دستیاب نہیں۔"
+    else:
+        return ""
+    if not analysis.days:
+        relationship = "انورٹر ریڈنگ موجود نہیں، اس لیے صرف اس تصویر سے بجلی کے نقصان کا تخمینہ نہیں لگایا جا سکتا۔"
+    elif analysis.assessment.pattern == "insufficient_data":
+        relationship = "واضح پیداوار کا نمونہ جانچنے کے لیے انورٹر اور موسم کے کافی دن موجود نہیں۔"
+    elif analysis.assessment.pattern == "no_pattern":
+        relationship = "انورٹر ریڈنگ میں واضح پیداوار کا نمونہ نہیں ملا، اس لیے تصویر کی خرابی اور کم پیداوار کے درمیان تعلق ثابت نہیں ہو سکا۔"
+    elif analysis.assessment.pattern == "possible_soiling":
+        relationship = f"انورٹر ریڈنگ میں آہستہ آہستہ گرد و غبار جمع ہونے کا امکان ہے۔ متوقع نقصان PKR {analysis.loss.total_pkr:,.2f} ہے؛ یہ موازنہ تصویر کی خرابی کو نقصان کی یقینی وجہ ثابت نہیں کرتا۔"
+    else:
+        relationship = f"انورٹر ریڈنگ میں {analysis.report.pattern} ہے۔ متوقع نقصان PKR {analysis.loss.total_pkr:,.2f} ہے؛ یہ موازنہ تصویر کی خرابی کو یقینی وجہ ثابت نہیں کرتا۔"
+    return f'<p class="photo-output-explanation" lang="ur" dir="rtl">{observation} {relationship}</p>'
+
+
 def result_sections(analysis: Analysis, *, sample: bool) -> str:
     report = analysis.report
+    urdu = report.language == "ur"
     source_list = "".join(
         f'<li><a href="{escape(item.source_url)}">{escape(item.title)}</a><p>{escape(item.text)}</p></li>'
         for item in report.guidance
     )
     photo = ""
     if report.label is not None and report.confidence is not None:
-        photo = f'<div class="metric"><span>Photo result</span><strong>{escape(report.label)}</strong><small>{report.confidence:.1%} confidence</small></div>'
+        photo = f'<div class="metric"><span>{"تصویر کا نتیجہ" if urdu else "Photo result"}</span><strong>{escape(_label_name(report.label, report.language) or "")}</strong><small>{report.confidence:.1%} {"اعتماد" if urdu else "confidence"}</small></div>'
     gradcam = ""
     if analysis.gradcam_png:
         encoded = b64encode(analysis.gradcam_png).decode("ascii")
@@ -236,9 +283,9 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
                 )
     loss = ""
     if analysis.loss.months:
-        loss = f'<div class="metric"><span>Estimated loss over uploaded days</span><strong>PKR {report.loss_pkr:,.2f}</strong></div>'
+        loss = f'<div class="metric"><span>{"اپ لوڈ کیے گئے دنوں کا متوقع نقصان" if urdu else "Estimated loss over uploaded days"}</span><strong>PKR {report.loss_pkr:,.2f}</strong></div>'
         month_items = "".join(f'<li>{month} · {loss.gap_kwh:,.2f} kWh · PKR {loss.loss_pkr:,.2f}</li>' for month, loss in analysis.loss.months.items())
-        loss += f'<ul class="month-list" aria-label="Monthly estimated loss">{month_items}</ul>'
+        loss += f'<ul class="month-list" aria-label="{"ماہانہ متوقع نقصان" if urdu else "Monthly estimated loss"}">{month_items}</ul>'
     missing = ""
     if analysis.missing_weather_days:
         dates = ", ".join(day.isoformat() for day in analysis.missing_weather_days)
@@ -246,8 +293,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     outage_count = len(analysis.assessment.outage_days)
     outages = f'<p class="notice">Zero-output days excluded from fault and loss estimates: {outage_count}.</p>' if outage_count else ""
     no_inverter_note = (
-        '<p class="notice">No inverter readings were uploaded, so this report contains visual panel findings only. '
-        'Upload meter readings to calculate weather-adjusted trends and PKR loss.</p>'
+        f'<p class="notice" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}">{"انورٹر ریڈنگ اپ لوڈ نہیں کی گئی، اس لیے یہ رپورٹ صرف پینل کی تصویر کے نتائج پر مشتمل ہے۔ موسم کے مطابق رجحان اور PKR نقصان کے لیے میٹر ریڈنگ اپ لوڈ کریں۔" if urdu else "No inverter readings were uploaded, so this report contains visual panel findings only. Upload meter readings to calculate weather-adjusted trends and PKR loss."}</p>'
         if not analysis.days and not analysis.missing_weather_days and not sample else ""
     )
     sample_note = '<p class="notice">Sample report using simulated inverter readings and expected generation.</p>' if sample else ""
@@ -267,9 +313,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     )
     pattern = f'<p class="pattern">{escape(report.pattern)}</p>' if analysis.days else ""
     loss_basis = (
-        '<p class="loss-basis">The loss estimate compares inverter energy with weather-adjusted expected '
-        'generation over the uploaded dates, then values that gap using your tariff. It is not calculated '
-        "from the photo's defect-box area.</p>"
+        f'<p class="loss-basis" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}>{"نقصان کا تخمینہ اپ لوڈ کی گئی تاریخوں میں انورٹر کی توانائی کو موسم کے مطابق متوقع پیداوار سے موازنہ کرتا ہے، پھر اس فرق کو آپ کے ٹیرف سے PKR میں تبدیل کرتا ہے۔ یہ تصویر کے خرابی والے باکس کے رقبے سے حاصل نہیں کیا جاتا۔" if urdu else "The loss estimate compares inverter energy with weather-adjusted expected generation over the uploaded dates, then values that gap using your tariff. It is not calculated from the photo's defect-box area."}</p>'
         if analysis.loss.months else ""
     )
     photo_output = _photo_output_explanation(analysis)
@@ -285,8 +329,8 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         {sample_note}{demo_csv_note}{history_csv_note}{no_inverter_note}{missing}{outages}{pattern}{rag_note}
         <div class="metrics">{photo}{loss}</div>
         {loss_basis}{detection}{photo_output}{photo_visualizations}
-        <p class="recommendation">{escape(report.recommendation)}</p>
-        <h3>Maintenance sources</h3><ul class="sources">{source_list}</ul>
+        <p class="recommendation" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}">{escape(report.recommendation)}</p>
+        <h3>{"دیکھ بھال کے ذرائع" if urdu else "Maintenance sources"}</h3><ul class="sources">{source_list}</ul>
       </section>
       {output_table(analysis)}
     </section>"""
@@ -359,7 +403,7 @@ def render_page(fields, analysis, *, sample: bool, error: str) -> str:
     results = result_sections(analysis, sample=sample) if analysis is not None else ""
     error_notice = f'<p class="error" role="alert">{escape(error)}</p>' if error else ""
     return f"""<!doctype html>
-<html lang="en">
+<html lang="{"ur" if (analysis and analysis.report.language == "ur") else "en"}" dir="{"rtl" if (analysis and analysis.report.language == "ur") else "ltr"}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SolarSaathi</title><link rel="stylesheet" href="/static/dashboard.css">
@@ -374,7 +418,7 @@ def render_page(fields, analysis, *, sample: bool, error: str) -> str:
       {error_notice}
       <form method="post" enctype="multipart/form-data" id="analysis-form">
         <section class="card" aria-labelledby="profile-title">
-          <h2 id="profile-title">System profile</h2><div class="profile-grid">{profile_inputs(fields)}</div>
+          <h2 id="profile-title">System profile</h2><div class="profile-grid">{profile_inputs(fields)}{language_input(fields)}</div>
         </section>
         <div class="upload-grid">
           <section class="card" aria-labelledby="photo-title">

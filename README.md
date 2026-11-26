@@ -1,6 +1,6 @@
 # SolarSaathi
 
-SolarSaathi checks panel photos and compares inverter generation against a weather-adjusted PV estimate. The English report summarizes possible output patterns, estimated loss in PKR, and sourced maintenance guidance.
+SolarSaathi checks panel photos and compares inverter generation against a weather-adjusted PV estimate. The report can be selected in English or Urdu and summarizes possible output patterns, estimated loss in PKR, and sourced maintenance guidance.
 
 ## Train the classifier in Colab
 

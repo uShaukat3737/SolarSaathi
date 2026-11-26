@@ -6,6 +6,22 @@ from pvmodel.loss import LossEstimate
 
 
 class ReportTest(unittest.TestCase):
+    def test_urdu_report_localizes_pattern_and_recommendation(self):
+        from genai.report import build_report
+
+        report = build_report(
+            Assessment("possible_step_drop", (), 6),
+            LossEstimate({}, Decimal("120"), "call_technician"),
+            label="Physical damage",
+            confidence=0.86,
+            language="ur",
+        )
+
+        self.assertEqual(report.language, "ur")
+        self.assertIn("اچانک", report.pattern)
+        self.assertIn("ٹیکنیشن", report.recommendation)
+        self.assertEqual(report.label, "Physical damage")
+
     def test_clean_photo_with_no_output_issue_says_no_action_is_needed(self):
         from genai.report import build_report
 

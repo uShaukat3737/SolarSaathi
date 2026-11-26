@@ -24,6 +24,26 @@ RECOMMENDATIONS = {
     "monitor": "Continue monitoring and review the inverter records if the shortfall persists.",
     "all_clear": "The panel looks clean. All is good; no maintenance action is needed based on this photo.",
 }
+URDU_PATTERNS = {
+    "Possible sudden output drop": "پیداوار میں اچانک کمی کا امکان",
+    "Possible gradual soiling": "آہستہ آہستہ گرد و غبار جمع ہونے کا امکان",
+    "Possible consistently low output": "مسلسل کم پیداوار کا امکان",
+    "No clear output pattern": "پیداوار میں واضح نمونہ نہیں ملا",
+    "Too few clear days for an output pattern": "پیداوار کا نمونہ جانچنے کے لیے صاف دن کم ہیں",
+}
+URDU_LABELS = {
+    "Clean": "صاف",
+    "Dusty": "گرد آلود",
+    "Bird droppings": "پرندوں کی بیٹ",
+    "Physical damage": "جسمانی نقصان",
+}
+URDU_RECOMMENDATIONS = {
+    "call_technician": "معائنہ کے لیے کسی مستند سولر ٹیکنیشن سے رابطہ کریں۔ خراب پینل اور برقی سامان سے دور رہیں۔",
+    "clean_now": "اگر سطح پر جمع مواد کی تصدیق ہو جائے تو ابھی پیشہ ورانہ صفائی کروائیں۔",
+    "request_cleaning_quote": "صفائی کے خرچ کا تخمینہ لینے کے لیے صفائی فراہم کرنے والے سے رابطہ کریں۔",
+    "monitor": "نگرانی جاری رکھیں اور کمی برقرار رہنے پر انورٹر کی ریڈنگ دوبارہ دیکھیں۔",
+    "all_clear": "پینل صاف نظر آتا ہے۔ اس تصویر کی بنیاد پر دیکھ بھال کی ضرورت نہیں ہے۔",
+}
 
 
 @dataclass(frozen=True)
@@ -35,6 +55,7 @@ class MaintenanceReport:
     recommendation: str
     guidance: tuple[Guidance, ...]
     guidance_mode: str
+    language: str
 
 
 def retrieve(pattern_tag: str, label: str | None, has_outages: bool) -> tuple[Guidance, ...]:
@@ -57,7 +78,9 @@ def build_report(
     confidence: float | None = None,
     detector_has_defects: bool = False,
     select: Callable[[dict], list[str]] | None = None,
+    language: str = "en",
 ) -> MaintenanceReport:
+    language = "ur" if language == "ur" else "en"
     pattern, tag = PATTERNS[assessment.pattern]
     guidance = retrieve(tag, label, bool(assessment.outage_days))
     no_output_issue = assessment.pattern in {"no_pattern", "insufficient_data"} and loss.total_pkr == 0
@@ -66,9 +89,14 @@ def build_report(
     else:
         action = "call_technician" if label == "Physical damage" else loss.action
     if action == "clean_in_days":
-        recommendation = f"At the observed rate, the estimated loss could reach the cleaning cost in {loss.days_to_clean} days. Arrange professional cleaning if deposits are confirmed."
+        if language == "ur":
+            recommendation = f"موجودہ شرح کے مطابق متوقع نقصان {loss.days_to_clean} دن میں صفائی کے خرچ تک پہنچ سکتا ہے۔ اگر سطح پر جمع مواد کی تصدیق ہو تو پیشہ ورانہ صفائی کروائیں۔"
+        else:
+            recommendation = f"At the observed rate, the estimated loss could reach the cleaning cost in {loss.days_to_clean} days. Arrange professional cleaning if deposits are confirmed."
     else:
-        recommendation = RECOMMENDATIONS[action]
+        recommendation = (URDU_RECOMMENDATIONS if language == "ur" else RECOMMENDATIONS)[action]
+    if language == "ur":
+        pattern = URDU_PATTERNS[pattern]
     guidance_mode = "local"
     if select is not None:
         candidates = {item.id: item for item in guidance}
@@ -84,4 +112,4 @@ def build_report(
             guidance_mode = "hosted"
         except (KeyError, OSError, TypeError, ValueError) as error:
             LOGGER.warning("Using local report guidance", extra={"reason_type": type(error).__name__})
-    return MaintenanceReport(pattern, label, confidence, loss.total_pkr, recommendation, guidance, guidance_mode)
+    return MaintenanceReport(pattern, label, confidence, loss.total_pkr, recommendation, guidance, guidance_mode, language)
