@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from io import BytesIO
 from types import SimpleNamespace
 import unittest
@@ -46,6 +47,103 @@ class WebTest(unittest.TestCase):
         self.assertIn("&lt;script&gt;", response)
         self.assertNotIn("<script>", response)
 
+    def test_photo_defect_area_is_linked_cautiously_to_inverter_loss(self):
+        from app.analysis import summarize
+        from app.views import PROFILE_FIELDS, render_page
+        from pvmodel.synthetic import generate_output
+        from vision.detection import DetectionBox, DetectionSummary
+
+        start = datetime(2025, 6, 1, tzinfo=timezone.utc).date()
+        expected = {start + timedelta(days=index): 20.0 for index in range(31)}
+        detection = DetectionSummary(
+            DetectionBox("panel", 0.95, 0, 0, 100, 100),
+            (DetectionBox("bird_drop", 0.82, 10, 10, 50, 60),),
+            20.0,
+            b"\xff\xd8test-overlay",
+        )
+        analysis = summarize(
+            generate_output(expected, "soiling"),
+            tariff=Decimal("35"),
+            cleaning_cost=None,
+            prediction=SimpleNamespace(label="Bird droppings", confidence=0.9),
+            detection=detection,
+        )
+
+        html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
+
+        self.assertIn("data:image/jpeg;base64,", html)
+        self.assertIn("Possible bird droppings", html)
+        self.assertIn("20.0% of the panel area", html)
+        self.assertIn("possible gradual soiling", html.lower())
+        self.assertIn("cannot confirm", html.lower())
+        self.assertIn("does not mean", html.lower())
+
+    def test_photo_only_does_not_invent_an_output_loss(self):
+        from app.analysis import summarize
+        from app.views import PROFILE_FIELDS, render_page
+        from vision.detection import DetectionBox, DetectionSummary
+
+        analysis = summarize(
+            [],
+            tariff=Decimal("35"),
+            cleaning_cost=None,
+            prediction=SimpleNamespace(label="Bird droppings", confidence=0.9),
+            detection=DetectionSummary(
+                None,
+                (DetectionBox("bird_drop", 0.82, 10, 10, 50, 60),),
+                None,
+                b"\xff\xd8test-overlay",
+            ),
+        )
+
+        html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
+
+        self.assertIn("No inverter readings were uploaded", html)
+        self.assertNotIn("Estimated loss over uploaded days", html)
+
+    def test_missing_weather_does_not_claim_inverter_data_was_missing(self):
+        from app.analysis import summarize
+        from app.views import PROFILE_FIELDS, render_page
+
+        day = datetime(2025, 6, 1, tzinfo=timezone.utc).date()
+        analysis = summarize(
+            [],
+            tariff=Decimal("35"),
+            cleaning_cost=None,
+            prediction=SimpleNamespace(label="Bird droppings", confidence=0.9),
+            missing_weather_days=(day,),
+        )
+
+        html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
+
+        self.assertIn("Weather-adjusted inverter comparisons were unavailable", html)
+        self.assertNotIn("No inverter readings were uploaded", html)
+
+    def test_photo_finding_is_not_linked_when_inverter_pattern_is_unclear(self):
+        from app.analysis import summarize
+        from app.views import PROFILE_FIELDS, render_page
+        from pvmodel.anomaly import DailyOutput
+        from vision.detection import DetectionBox, DetectionSummary
+
+        start = datetime(2025, 6, 1, tzinfo=timezone.utc).date()
+        days = [DailyOutput(start + timedelta(days=index), 20.0, 20.0, 0.92) for index in range(7)]
+        analysis = summarize(
+            days,
+            tariff=Decimal("35"),
+            cleaning_cost=None,
+            prediction=SimpleNamespace(label="Bird droppings", confidence=0.9),
+            detection=DetectionSummary(
+                DetectionBox("panel", 0.95, 0, 0, 100, 100),
+                (DetectionBox("bird_drop", 0.82, 10, 10, 50, 60),),
+                20.0,
+            ),
+        )
+
+        html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
+
+        self.assertIn("do not show a clear output pattern", html)
+        self.assertNotIn("could be a contributor", html)
+
     def test_browser_script_is_served_for_profile_storage_and_chart(self):
         from app.web import create_app
 
@@ -72,4 +170,5 @@ class WebTest(unittest.TestCase):
         self.assertIn(b"@media (max-width: 26rem)", styles)
         self.assertIn(b".results > * { min-width: 0; }", styles)
         self.assertIn(b".actions button", styles)
+        self.assertIn(b".detection-overlay { margin-block: .75rem; margin-inline: 0; max-width: 100%; }", styles)
         self.assertIn(b"width: 100%", styles)
