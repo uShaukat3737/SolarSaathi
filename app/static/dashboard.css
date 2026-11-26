@@ -82,6 +82,8 @@ button.secondary:hover { background: #eaf1eb; }
 .llm-narrative, .ai-evidence { margin-block: .85rem; padding: .8rem .9rem; border: 1px solid var(--border); border-radius: .55rem; background: #f7faf7; }
 .llm-narrative strong { color: var(--forest); }
 .llm-narrative p, .ai-evidence p { margin-top: .45rem; }
+.llm-narrative ol { margin: .35rem 0 .6rem; padding-inline-start: 1.4rem; }
+.llm-narrative li + li { margin-top: .3rem; }
 .safety-note { color: #5b4825; }
 .urdu-report { text-align: right; }
 .urdu-report .metrics, .urdu-report .photo-visuals, .urdu-report .ai-evidence { text-align: right; }

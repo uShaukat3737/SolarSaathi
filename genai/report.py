@@ -11,7 +11,7 @@ from pvmodel.anomaly import Assessment
 from pvmodel.loss import LossEstimate
 
 LOGGER = logging.getLogger(__name__)
-MAX_GUIDANCE = 3
+MAX_GUIDANCE = 5
 VECTOR_KB = VectorKnowledgeBase()
 PATTERNS = {
     "possible_step_drop": ("Possible sudden output drop", "step"),
@@ -69,6 +69,11 @@ class ReportNarrative:
     summary: str
     recommendation: str
     safety_note: str
+    finding: str = ""
+    why_it_matters: str = ""
+    recommended_steps: tuple[str, ...] = ()
+    urgency: str = "monitor"
+    escalation: str = ""
 
 
 def retrieve(pattern_tag: str, label: str | None, has_outages: bool) -> tuple[Guidance, ...]:
@@ -134,6 +139,7 @@ def build_report(
             "days_to_clean": loss.days_to_clean,
             "vlm_observation": vlm_observation or {},
             "passages": [{"id": item.id, "title": item.title, "text": item.text} for item in guidance],
+            "retrieval_note": "Cite only source IDs supplied here. Sources support maintenance guidance; they do not prove causation.",
         }
         try:
             candidate = writer(context)
@@ -142,13 +148,26 @@ def build_report(
             summary = candidate.summary if hasattr(candidate, "summary") else candidate["summary"]
             candidate_recommendation = candidate.recommendation if hasattr(candidate, "recommendation") else candidate["recommendation"]
             safety_note = candidate.safety_note if hasattr(candidate, "safety_note") else candidate["safety_note"]
+            finding = candidate.finding if hasattr(candidate, "finding") else candidate["finding"]
+            why_it_matters = candidate.why_it_matters if hasattr(candidate, "why_it_matters") else candidate["why_it_matters"]
+            recommended_steps = candidate.recommended_steps if hasattr(candidate, "recommended_steps") else candidate["recommended_steps"]
+            urgency = candidate.urgency if hasattr(candidate, "urgency") else candidate["urgency"]
+            escalation = candidate.escalation if hasattr(candidate, "escalation") else candidate["escalation"]
             candidates = {item.id: item for item in guidance}
             if len(source_ids) not in (2, MAX_GUIDANCE) or len(set(source_ids)) != len(source_ids) or any(item not in candidates for item in source_ids):
                 raise ValueError("Hosted report source IDs did not match retrieved sources.")
             if candidate_action != action:
                 raise ValueError("Hosted report changed the code-approved action.")
+            if urgency not in {"now", "soon", "monitor"}:
+                raise ValueError("Hosted report used an invalid urgency.")
+            if action in {"call_technician", "clean_now"} and urgency == "monitor":
+                raise ValueError("Hosted report weakened the code-approved urgency.")
+            if not isinstance(recommended_steps, (list, tuple)) or not 2 <= len(recommended_steps) <= 3:
+                raise ValueError("Hosted report steps were invalid.")
             if not all(isinstance(item, str) and 0 < len(item) <= 800 for item in (summary, candidate_recommendation, safety_note)):
                 raise ValueError("Hosted report text was invalid.")
+            if not all(isinstance(item, str) and 0 < len(item) <= 800 for item in (finding, why_it_matters, escalation, *recommended_steps)):
+                raise ValueError("Hosted report detail was invalid.")
             raw_allowed_numbers = [loss.total_pkr, *[item.loss_pkr for item in loss.months.values()], *[item.gap_kwh for item in loss.months.values()], confidence, confidence * 100 if confidence is not None else None, loss.days_to_clean]
             allowed_numbers = []
             for value in raw_allowed_numbers:
@@ -157,8 +176,8 @@ def build_report(
                     allowed_numbers.extend((number, number.quantize(Decimal("1")), number.quantize(Decimal("0.1")), number.quantize(Decimal("0.01"))))
             verify_numeric_faithfulness({"recommendation": summary}, allowed_numbers)
             verify_numeric_faithfulness({"recommendation": candidate_recommendation}, allowed_numbers)
-            combined = " ".join((summary, candidate_recommendation, safety_note)).lower()
-            actionable_text = " ".join((summary, candidate_recommendation)).lower()
+            combined = " ".join((finding, why_it_matters, *recommended_steps, summary, candidate_recommendation, safety_note, escalation)).lower()
+            actionable_text = " ".join((finding, why_it_matters, *recommended_steps, summary, candidate_recommendation, escalation)).lower()
             if re.search(r"\d", combined):
                 raise ValueError("Hosted report narrative contained an unapproved numeric token.")
             if not safety_note.strip():
@@ -168,10 +187,42 @@ def build_report(
             if language == "ur" and not re.search(r"[\u0600-\u06ff]", combined):
                 raise ValueError("Hosted report did not follow the Urdu language request.")
             guidance = tuple(candidates[item] for item in source_ids)
-            narrative = ReportNarrative(summary, candidate_recommendation, safety_note)
+            narrative = ReportNarrative(summary, candidate_recommendation, safety_note, finding, why_it_matters, tuple(recommended_steps), urgency, escalation)
             guidance_mode = "hosted"
         except (KeyError, OSError, TypeError, ValueError) as error:
             LOGGER.warning("Using local report guidance: %s", str(error)[:160])
+    if narrative is None:
+        if language == "ur":
+            finding = f"{URDU_LABELS.get(label, label or 'تصویر')} اور انورٹر کی دستیاب معلومات کی بنیاد پر ممکنہ نتیجہ: {URDU_PATTERNS[english_pattern]}۔ یہ حتمی تشخیص نہیں ہے۔"
+            why_it_matters = "تصویر سطح کی حالت دکھا سکتی ہے، جبکہ پیداوار کا موازنہ ممکنہ نظامی مسئلے کی طرف اشارہ کرتا ہے؛ دونوں کو الگ سمجھنا ضروری ہے۔"
+            if action == "call_technician":
+                steps = ("خراب یا برقی حصے سے دور رہیں۔", "مستند سولر ٹیکنیشن کو تصویر اور انورٹر کی تاریخ دیں۔")
+                urgency = "now"
+            elif action in {"clean_now", "request_cleaning_quote"}:
+                steps = ("پیشہ ور صفائی فراہم کرنے والے سے سطحی مواد کی تصدیق کروائیں۔", "مینوفیکچرر کے صفائی طریقے کے مطابق کام کروائیں۔")
+                urgency = "soon"
+            else:
+                steps = ("انورٹر کی تاریخ وار ریڈنگ محفوظ رکھیں۔", "اگلی صاف مدت کی ریڈنگ کے ساتھ رجحان کا موازنہ کریں۔")
+                urgency = "monitor"
+            escalation = "اگر کمی برقرار رہے یا انورٹر کا الارم آئے تو مستند ٹیکنیشن سے رابطہ کریں۔"
+            safety_note = "چھت پر نہ چڑھیں اور برقی سامان خود نہ کھولیں۔"
+        else:
+            finding = f"{label or 'Photo'} and inverter evidence indicate {pattern.lower()}. This is a possible finding, not a confirmed diagnosis."
+            why_it_matters = "The photo shows visible surface evidence, while the output comparison indicates whether generation may also be affected. These are related clues, not proof of causation."
+            if action == "call_technician":
+                steps = ("Keep clear of the suspected damaged or electrical area.", "Give the photo and dated inverter record to a qualified solar technician.")
+                urgency = "now"
+            elif action in {"clean_now", "request_cleaning_quote"}:
+                steps = ("Ask a professional cleaner to confirm the surface deposits.", "Use the module manufacturer’s cleaning method and approved materials.")
+                urgency = "soon"
+            else:
+                steps = ("Keep dated inverter readings and error records.", "Compare the next clear-day readings with this baseline.")
+                urgency = "monitor"
+            escalation = "Contact a qualified technician if the shortfall persists or the inverter reports an alarm."
+            safety_note = "Do not climb onto the roof or handle live electrical equipment."
+        narrative = ReportNarrative(
+            finding, recommendation, safety_note, finding, why_it_matters, steps, urgency, escalation,
+        )
     elif select is not None:
         candidates = {item.id: item for item in guidance}
         try:

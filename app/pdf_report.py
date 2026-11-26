@@ -109,6 +109,14 @@ def build_pdf(analysis, *, sample: bool = False) -> bytes:
 
     story.append(_p("Maintenance report", heading, urdu=False))
     if analysis.report.narrative:
+        narrative = analysis.report.narrative
+        story.append(_p("What we found: " + narrative.finding, body, urdu=urdu))
+        story.append(_p("Why it matters: " + narrative.why_it_matters, body, urdu=urdu))
+        story.append(_p("Next steps", heading, urdu=False))
+        for index, step in enumerate(narrative.recommended_steps, 1):
+            story.append(_p(f"{index}. {step}", body, urdu=urdu))
+        story.append(_p(f"Urgency: {narrative.urgency}", body, urdu=False))
+        story.append(_p("Escalation: " + narrative.escalation, body, urdu=urdu))
         story.append(_p(analysis.report.narrative.summary, body, urdu=urdu))
     story.append(_p(analysis.report.recommendation, body, urdu=urdu))
 

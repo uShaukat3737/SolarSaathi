@@ -317,9 +317,18 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     photo_output = _photo_output_explanation(analysis)
     narrative = ""
     if report.narrative:
+        narrative_steps = "".join(f"<li>{escape(step)}</li>" for step in report.narrative.recommended_steps)
+        narrative_detail = (
+            f'<p><strong>{"ہم نے کیا دیکھا" if urdu else "What we found"}:</strong> {escape(report.narrative.finding)}</p>'
+            f'<p><strong>{"اس کی اہمیت" if urdu else "Why it matters"}:</strong> {escape(report.narrative.why_it_matters)}</p>'
+            f'<p><strong>{"اگلے اقدامات" if urdu else "Next steps"}:</strong></p><ol>{narrative_steps}</ol>'
+            f'<p><strong>{"فوری نوعیت" if urdu else "Urgency"}:</strong> {escape(report.narrative.urgency)}</p>'
+            f'<p><strong>{"کب ٹیکنیشن بلائیں" if urdu else "Escalation"}:</strong> {escape(report.narrative.escalation)}</p>'
+        )
         narrative = (
             f'<section class="llm-narrative" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}>'
-            f'<strong>{"AI کی وضاحت" if urdu else "AI-written explanation"}</strong>'
+            f'<strong>{("AI کی وضاحت" if report.guidance_mode == "hosted" else "رہنمائی") if urdu else ("AI-written explanation" if report.guidance_mode == "hosted" else "Guided explanation")}</strong>'
+            f'{narrative_detail}'
             f'<p>{escape(report.narrative.summary)}</p>'
             f'<p class="safety-note">{escape(report.narrative.safety_note)}</p></section>'
         )

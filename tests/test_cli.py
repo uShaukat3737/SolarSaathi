@@ -16,4 +16,4 @@ class CliTest(unittest.TestCase):
         self.assertTrue(report["sample"])
         self.assertEqual(report["pattern"], "Possible gradual soiling")
         self.assertGreater(float(report["loss_pkr"]), 0)
-        self.assertEqual(len(report["sources"]), 3)
+        self.assertEqual(len(report["sources"]), 5)

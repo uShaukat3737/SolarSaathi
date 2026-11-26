@@ -40,7 +40,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **pvmodel/loss.py** | Monthly PKR loss = (E − A) × tariff; cleaning break-even |
 | **genai/kb.py** | Curated passages from Canadian Solar, DOE, NREL with source URLs |
 | **genai/vector_store.py** | Persistent SQLite vector database; stores deterministic text vectors for approved passages and retrieves case-relevant guidance locally |
-| **genai/report.py** | Retrieves ≤ 3 passages through the vector database, applies label/pattern safety boosts, builds `MaintenanceReport`, and gives a Clean photo an all-clear only when there are no detector defects, output issue, or calculated loss |
+| **genai/report.py** | Retrieves ≤ 5 passages through the local vector database, applies label/pattern safety boosts, validates the structured hosted narrative, and builds `MaintenanceReport` with finding, importance, next steps, urgency, and escalation |
 | **genai/hosted.py** | Optional Groq-compatible report-writer client (`SOLARSAATHI_LLM_URL/MODEL/API_KEY`); structured JSON, response limits, and no redirects |
 | **genai/vlm.py** | Optional Groq-compatible vision client (`SOLARSAATHI_VLM_MODEL/API_KEY`); returns only allowlisted visual observations and never calculates loss or maintenance action |
 | **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, panel verification before classification, classifier-led defect localization, collapsed photo-visualization disclosure, alert/reminder sidebar (browser-local schedule), sample run, chart, PDF download link, security headers, escaped output |

@@ -49,6 +49,20 @@ class ReportTest(unittest.TestCase):
 
         self.assertIn("qualified solar technician", report.recommendation)
 
+    def test_local_fallback_has_actionable_structured_guidance(self):
+        from genai.report import build_report
+
+        report = build_report(
+            Assessment("possible_soiling", (), 4),
+            LossEstimate({}, Decimal("120"), "clean_now"),
+            label="Dusty", confidence=0.8,
+        )
+
+        self.assertIsNotNone(report.narrative)
+        self.assertEqual(report.narrative.urgency, "soon")
+        self.assertGreaterEqual(len(report.narrative.recommended_steps), 2)
+        self.assertIn("professional", report.narrative.recommended_steps[0].lower())
+
     def test_unknown_model_guidance_cannot_replace_figures_or_electrical_recommendation(self):
         from genai.report import build_report
 
@@ -61,7 +75,7 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(report.guidance_mode, "local")
         self.assertIn("qualified solar technician", report.recommendation)
         self.assertIn("Possible", report.pattern)
-        self.assertTrue(2 <= len(report.guidance) <= 3)
+        self.assertTrue(2 <= len(report.guidance) <= 5)
         self.assertTrue(all(item.source_url.startswith("https://") for item in report.guidance))
 
     def test_hosted_writer_can_write_only_after_action_and_numbers_are_validated(self):
@@ -70,7 +84,14 @@ class ReportTest(unittest.TestCase):
 
         def writer(context):
             ids = [item["id"] for item in context["passages"][:2]]
-            return HostedNarrative(ids, context["allowed_action"], "A cautious summary.", "Continue monitoring.", "Use a qualified technician for electrical work.")
+            return HostedNarrative(
+                ids, context["allowed_action"], "A cautious summary.", "Continue monitoring.",
+                "Use a qualified technician for electrical work.",
+                "The photo does not show a confirmed fault.",
+                "Monitoring is appropriate because the output pattern is unclear.",
+                ("Review the inverter record.", "Compare the next clear readings."),
+                "monitor", "Contact the installer if the shortfall persists.",
+            )
 
         report = build_report(
             Assessment("no_pattern", (), 0),

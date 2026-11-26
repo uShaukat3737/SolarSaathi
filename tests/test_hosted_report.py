@@ -27,6 +27,11 @@ class HostedReportTest(unittest.TestCase):
             self.assertIn("allowed_action", payload["messages"][1]["content"])
             return json.dumps({"choices": [{"message": {"content": json.dumps({
                 "source_ids": ["one", "two"], "action": "monitor",
+                "finding": "The visible condition is not linked to a clear output issue.",
+                "why_it_matters": "Continued records help reveal a sustained change.",
+                "recommended_steps": ["Review the inverter record.", "Compare the next clear readings."],
+                "urgency": "monitor",
+                "escalation": "Contact the installer if the shortfall persists.",
                 "summary": "The panel can be monitored.",
                 "recommendation": "Continue monitoring.",
                 "safety_note": "Do not work on electrical equipment yourself.",
