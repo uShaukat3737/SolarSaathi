@@ -1,3 +1,7 @@
+- Done — Normal Analyze submissions now use the documented NASA POWER endpoint by default when `SOLARSAATHI_NASA_POWER_URL` is not set, so the web workflow no longer depends on the launcher having exported that variable. Sample mode remains network-free.
+- Blocked — The server must still be restarted after this change, and live analysis still needs outbound access to NASA POWER unless the requested dates are already cached.
+- Next — Restart the server and click Analyze system with a photo only; confirm the demo inverter trend and photo result render.
+
 - Done — Fixed photo-only submissions so a YOLO panel-verification miss no longer hides the saved/demo inverter trend. Photo classification is skipped when the detector cannot verify a panel, while inverter analysis continues. All 62 tests pass.
 - Blocked — The weather-adjusted trend still requires the NASA POWER endpoint; start the app with `start-demo.bat` or configure `SOLARSAATHI_NASA_POWER_URL`.
 - Next — Restart the server and retry the panel-only upload; verify the demo trend is visible even if the detector reports no panel.

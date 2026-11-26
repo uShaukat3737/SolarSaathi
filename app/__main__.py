@@ -14,13 +14,14 @@ LOGGER = logging.getLogger(__name__)
 LOOPBACK = "127.0.0.1"
 DEFAULT_CHECKPOINT = Path("checkpoints/classifier.pt")
 DEFAULT_WEATHER_CACHE = Path("data/cache/nasa")
+DEFAULT_NASA_POWER_URL = "https://power.larc.nasa.gov/api/temporal/hourly/point"
 DEFAULT_MODEL = "efficientnet_v2_s"
 MODEL_CHOICES = ("resnet18", "efficientnet_v2_s", "mobilenet_v2")
 DEFAULT_DETECTOR_CHECKPOINT = Path("checkpoints/yolo_best.pt")
 
 
 def configure_sources(checkpoint: Path, model_name: str = DEFAULT_MODEL, detector_checkpoint: Path = DEFAULT_DETECTOR_CHECKPOINT):
-    endpoint = environ.get("SOLARSAATHI_NASA_POWER_URL")
+    endpoint = environ.get("SOLARSAATHI_NASA_POWER_URL") or DEFAULT_NASA_POWER_URL
     weather = NasaPowerClient(endpoint, DEFAULT_WEATHER_CACHE).weather_hours if endpoint else None
     hosted_url = environ.get("SOLARSAATHI_LLM_URL")
     select = None
