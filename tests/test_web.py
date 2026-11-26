@@ -42,8 +42,9 @@ class WebTest(unittest.TestCase):
             REQUEST_METHOD="POST",
             CONTENT_TYPE="multipart/form-data; boundary=fixture",
             CONTENT_LENGTH=str(len(body)),
-            HTTP_HOST="127.0.0.1:8765",
+            HTTP_HOST="127.0.0.1",
             HTTP_ORIGIN="https://localhost:8765",
+            SERVER_PORT="8765",
         )
         environment["wsgi.input"] = BytesIO(body)
         status = []
@@ -75,8 +76,9 @@ class WebTest(unittest.TestCase):
                     REQUEST_METHOD="POST",
                     CONTENT_TYPE="multipart/form-data; boundary=fixture",
                     CONTENT_LENGTH=str(len(payload)),
-                    HTTP_HOST="127.0.0.1:8765",
+                    HTTP_HOST="127.0.0.1",
                     HTTP_ORIGIN=origin,
+                    SERVER_PORT="8765",
                 )
                 environment["wsgi.input"] = BytesIO(payload)
                 status = []
