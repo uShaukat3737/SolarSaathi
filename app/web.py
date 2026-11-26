@@ -37,19 +37,20 @@ SECURITY_HEADERS = (
 )
 
 
-def _is_local_https_origin(origin: str, host: str) -> bool:
+def _is_local_https_origin(origin: str, host: str, server_port: str) -> bool:
     try:
         origin_url = urlsplit(origin)
         request_url = urlsplit(f"//{host}")
         origin_port = origin_url.port if origin_url.port is not None else 443
-        request_port = request_url.port if request_url.port is not None else 443
+        server_port_number = int(server_port)
     except ValueError:
         return False
     return (
         origin_url.scheme == "https"
         and origin_url.hostname in LOCAL_ORIGIN_HOSTS
         and request_url.hostname in LOCAL_ORIGIN_HOSTS
-        and origin_port == request_port
+        and origin_port == server_port_number
+        and (request_url.port is None or request_url.port == server_port_number)
         and origin_url.username is None
         and origin_url.password is None
         and not origin_url.path
@@ -166,7 +167,15 @@ def create_app(*, weather=None, predict=None, detector=None, select=None):
             if method == "POST":
                 try:
                     origin = environ.get("HTTP_ORIGIN")
-                    if origin and not _is_local_https_origin(origin, environ.get("HTTP_HOST", "")):
+                    host = environ.get("HTTP_HOST", "")
+                    server_port = environ.get("SERVER_PORT", "")
+                    if origin and not _is_local_https_origin(origin, host, server_port):
+                        LOGGER.warning(
+                            "Rejected upload origin origin=%r host=%r server_port=%r",
+                            origin[:256],
+                            host[:256],
+                            server_port[:32],
+                        )
                         raise ValueError("Open the app directly before submitting a file.")
                     values, files = read_form(environ)
                     fields.update(values)
