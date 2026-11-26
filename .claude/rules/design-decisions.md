@@ -120,7 +120,7 @@ Before recommending any new dataset: confirm it is ordinary RGB photos of whole 
 
 Photo uploads are checked for at least 224 x 224 pixels, Laplacian blur, and local image structure before inference. Noise-like inputs are rejected before either photo model runs. When YOLO is available, its panel box is checked before classifier inference; if no panel is found, the user is asked to upload a clear panel photo. This can reject real panels if the detector misses them, so the message describes an unverified upload rather than claiming no panel exists.
 
-Grad-CAM is an explanatory overlay, not a diagnosis or a localization guarantee. It uses the last convolutional feature map, is added only after successful classification, and must be labelled as areas influencing the model.
+Grad-CAM is an explanatory overlay, not a diagnosis or a localization guarantee. It uses the last convolutional feature map, is added only after successful classification, and highlights image regions influencing the model—not the full extent of dust or damage.
 
 ---
 

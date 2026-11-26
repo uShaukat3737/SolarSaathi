@@ -184,7 +184,12 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     gradcam = ""
     if analysis.gradcam_png:
         encoded = b64encode(analysis.gradcam_png).decode("ascii")
-        gradcam = f'<figure class="gradcam"><img src="data:image/png;base64,{encoded}" alt="Grad-CAM heatmap showing areas influencing the photo classification"><figcaption>Grad-CAM: areas influencing the classifier</figcaption></figure>'
+        gradcam = (
+            f'<figure class="gradcam"><img src="data:image/png;base64,{encoded}" '
+            'alt="Grad-CAM heatmap showing image regions that influenced the classifier">'
+            "<figcaption>Grad-CAM highlights image regions that influenced the classifier. "
+            "It does not show the full extent of dust or damage.</figcaption></figure>"
+        )
     detection = ""
     if analysis.detection is not None:
         panel = analysis.detection.panel
