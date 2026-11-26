@@ -225,6 +225,28 @@ class WebTest(unittest.TestCase):
         self.assertIn("Panel found; no visible defects were detected.", html)
         self.assertNotIn("no panel box was detected", html.lower())
 
+    def test_clean_photo_with_possible_detector_defect_does_not_say_all_is_good(self):
+        from app.analysis import summarize
+        from app.views import PROFILE_FIELDS, render_page
+        from vision.detection import DetectionBox, DetectionSummary
+
+        analysis = summarize(
+            [],
+            tariff=Decimal("35"),
+            cleaning_cost=None,
+            prediction=SimpleNamespace(label="Clean", confidence=0.74),
+            detection=DetectionSummary(
+                DetectionBox("panel", 0.96, 0, 0, 100, 100),
+                (DetectionBox("cracked", 0.42, 30, 30, 60, 60),),
+                9.0,
+            ),
+        )
+
+        html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
+
+        self.assertIn("The models disagree", html)
+        self.assertNotIn("All is good; no maintenance action is needed based on this photo.", html)
+
     def test_missing_weather_does_not_claim_inverter_data_was_missing(self):
         from app.analysis import summarize
         from app.views import PROFILE_FIELDS, render_page
