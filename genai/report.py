@@ -160,7 +160,9 @@ def build_report(
                 raise ValueError("Hosted report changed the code-approved action.")
             if urgency not in {"now", "soon", "monitor"}:
                 raise ValueError("Hosted report used an invalid urgency.")
-            if action in {"call_technician", "clean_now"} and urgency == "monitor":
+            if action == "call_technician" and urgency != "now":
+                raise ValueError("Hosted report weakened the code-approved urgency.")
+            if action == "clean_now" and urgency not in {"now", "soon"}:
                 raise ValueError("Hosted report weakened the code-approved urgency.")
             if not isinstance(recommended_steps, (list, tuple)) or not 2 <= len(recommended_steps) <= 3:
                 raise ValueError("Hosted report steps were invalid.")
@@ -182,6 +184,8 @@ def build_report(
                 raise ValueError("Hosted report narrative contained an unapproved numeric token.")
             if not safety_note.strip():
                 raise ValueError("Hosted report omitted its safety note.")
+            if escalation.strip().lower() in {"none", "n/a", "not applicable", "no escalation"}:
+                raise ValueError("Hosted report omitted a meaningful escalation condition.")
             if any(phrase in actionable_text for phrase in UNSAFE_PHRASES):
                 raise ValueError("Hosted report contained unsafe instructions.")
             if language == "ur" and not re.search(r"[\u0600-\u06ff]", combined):

@@ -119,3 +119,23 @@ class ReportTest(unittest.TestCase):
 
         self.assertEqual(report.guidance_mode, "local")
         self.assertIn("qualified solar technician", report.recommendation)
+
+    def test_hosted_writer_cannot_weaken_technician_urgency(self):
+        from genai.hosted import HostedNarrative
+        from genai.report import build_report
+
+        def writer(context):
+            ids = [item["id"] for item in context["passages"][:2]]
+            return HostedNarrative(
+                ids, context["allowed_action"], "A finding.", "Call a technician.", "Stay safe.",
+                "Visible damage is possible.", "The photo needs professional inspection.",
+                ("Keep clear.", "Contact a technician."), "soon", "Call the installer if damage is confirmed.",
+            )
+
+        report = build_report(
+            Assessment("possible_step_drop", (), 6),
+            LossEstimate({}, Decimal("120"), "call_technician"),
+            label="Physical damage", confidence=0.86, writer=writer,
+        )
+
+        self.assertEqual(report.guidance_mode, "local")
