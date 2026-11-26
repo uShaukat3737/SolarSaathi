@@ -1,3 +1,7 @@
+- Done — Replaced tag-only RAG retrieval with a persistent local SQLite vector database (`genai/vector_store.py`, `data/rag/solar_knowledge.sqlite3`). The report now visibly says “local SQLite vector knowledge base”; retrieval remains limited to approved Canadian Solar, DOE, and NREL passages, with scenario checks for damage, dust, bird soiling, outages, and monitoring. Added persistence/relevance regression coverage; all 68 tests pass.
+- Blocked — This is a local deterministic hashed-text vector index, not a hosted semantic-embedding service; it is chosen for offline reliability and no extra database dependency.
+- Next — If the demo needs more breadth, add approved source packs for tariff/billing, warranty/maintenance records, weather interpretation, and installer handoff—not synthetic technical claims.
+
 - Done — Added the proposal's English/Urdu report choice. The web form now includes a language selector; Urdu reports render right-to-left with translated photo findings, output-pattern findings, PKR explanations, and recommended actions, while all loss arithmetic and source selection remain code-controlled. Added regression coverage and verified a live Urdu photo submission. The full suite passes with 66 tests.
 - Blocked — Retrieved maintenance-source excerpts remain in their original English wording; the core report narrative and recommendation are translated.
 - Next — Finish the write-up and demo recording, showing both language options.

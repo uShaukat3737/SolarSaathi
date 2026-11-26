@@ -25,6 +25,15 @@ class WebTest(unittest.TestCase):
         self.assertIn('name="language"', html)
         self.assertIn("نگرانی جاری رکھیں", html)
 
+    def test_report_identifies_local_vector_rag(self):
+        from app.analysis import summarize
+        from app.views import render_page
+
+        analysis = summarize([], tariff=Decimal("35"), cleaning_cost=None)
+        html = render_page({"language": "en", "city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}, analysis, sample=False, error="")
+
+        self.assertIn("local SQLite vector knowledge base", html)
+
     def test_photo_only_does_not_inject_demo_meter_readings(self):
         from app.web import DEFAULTS, analyze_form
 

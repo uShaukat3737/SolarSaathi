@@ -308,7 +308,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     )
     rag_note = (
         f'<p class="notice rag-summary">RAG guidance: {len(report.guidance)} approved maintenance passage(s) '
-        f'selected from the local knowledge base ({escape(report.guidance_mode)} mode). Figures remain '
+        f'selected from the local SQLite vector knowledge base ({escape(report.guidance_mode)} mode). Figures remain '
         'calculated by the PV and loss code.</p>'
     )
     pattern = f'<p class="pattern">{escape(report.pattern)}</p>' if analysis.days else ""

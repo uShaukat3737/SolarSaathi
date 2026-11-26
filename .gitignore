@@ -10,4 +10,5 @@ __pycache__/
 .env
 /runs/
 /data/archives/
+/data/rag/
 /.venv/

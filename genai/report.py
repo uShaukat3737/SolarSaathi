@@ -4,11 +4,13 @@ import logging
 from typing import Callable
 
 from genai.kb import Guidance, KNOWLEDGE_BASE
+from genai.vector_store import VectorKnowledgeBase
 from pvmodel.anomaly import Assessment
 from pvmodel.loss import LossEstimate
 
 LOGGER = logging.getLogger(__name__)
 MAX_GUIDANCE = 3
+VECTOR_KB = VectorKnowledgeBase()
 PATTERNS = {
     "possible_step_drop": ("Possible sudden output drop", "step"),
     "possible_soiling": ("Possible gradual soiling", "soiling"),
@@ -66,7 +68,16 @@ def retrieve(pattern_tag: str, label: str | None, has_outages: bool) -> tuple[Gu
         tag_scores["electrical"] = 5
     if has_outages:
         tag_scores["outage"] = 2
-    ranked = sorted(KNOWLEDGE_BASE, key=lambda item: -sum(tag_scores.get(tag, 0) for tag in item.tags))
+    query_terms = [pattern_tag, label or "", "outage" if has_outages else "", "safe maintenance"]
+    vector_candidates = VECTOR_KB.search(" ".join(query_terms), limit=len(KNOWLEDGE_BASE))
+    vector_rank = {item.id: rank for rank, item in enumerate(vector_candidates)}
+    ranked = sorted(
+        vector_candidates,
+        key=lambda item: -(
+            sum(tag_scores.get(tag, 0) for tag in item.tags) * 10
+            - vector_rank[item.id]
+        ),
+    )
     return tuple(ranked[:MAX_GUIDANCE])
 
 

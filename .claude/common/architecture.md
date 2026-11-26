@@ -11,7 +11,7 @@ NASA POWER ───► pvmodel/nasa_power.py (disk cache) ─► │           
                 pvmodel/expected_yield.py ────────────┴► pvmodel/anomaly.py ─┤
                                                          pvmodel/loss.py ────┤
                                                                               ▼
-                                         genai/report.py ◄── genai/kb.py (sourced guidance)
+                                         genai/report.py ◄── genai/kb.py ◄── genai/vector_store.py (SQLite vector RAG)
                                          (optional genai/hosted.py LLM picks passages)
                                                                               ▼
                                          app/web.py (HTTPS, loopback) / app CLI report
@@ -39,7 +39,8 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **pvmodel/synthetic.py** | Planted cases: soiling, step, uniform, outage, healthy |
 | **pvmodel/loss.py** | Monthly PKR loss = (E − A) × tariff; cleaning break-even |
 | **genai/kb.py** | Curated passages from Canadian Solar, DOE, NREL with source URLs |
-| **genai/report.py** | Retrieves ≤ 3 passages by label/pattern, builds `MaintenanceReport`, and gives a Clean photo an all-clear only when there are no detector defects, output issue, or calculated loss |
+| **genai/vector_store.py** | Persistent SQLite vector database; stores deterministic text vectors for approved passages and retrieves case-relevant guidance locally |
+| **genai/report.py** | Retrieves ≤ 3 passages through the vector database, applies label/pattern safety boosts, builds `MaintenanceReport`, and gives a Clean photo an all-clear only when there are no detector defects, output issue, or calculated loss |
 | **genai/hosted.py** | Optional chat-completions client (`SOLARSAATHI_LLM_URL/MODEL/API_KEY`), no redirects, response size cap |
 | **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, panel verification before classification, classifier-led defect localization, collapsed photo-visualization disclosure, alert/reminder sidebar (browser-local schedule), sample run, chart, security headers, escaped output |
 | **app/__main__.py** | `serve` and `report` subcommands |
