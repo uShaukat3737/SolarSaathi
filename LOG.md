@@ -1,3 +1,7 @@
+- Done — Added browser-local inverter history. The web app initializes history from `demo/inverter_gradual_soiling.csv`, sends saved history with each submission, merges uploaded readings by date, and shows the combined trend. Uploaded readings replace an older copy of the same date. Added regression coverage; all 62 tests pass in `.venv`.
+- Blocked — History is stored per browser and is not synchronized across browsers or servers. NASA POWER access is still required for live weather-adjusted estimates.
+- Next — Restart the local app, submit without a CSV to confirm the demo trend, then upload a later-month CSV and confirm the chart includes both periods.
+
 - Done — Updated the normal web Analyze flow to use `demo/inverter_gradual_soiling.csv` when no inverter CSV is uploaded, while prioritizing an uploaded CSV and clearly labeling the fallback in the report. Added regression coverage; the full 61-test suite passes in `.venv`.
 - Blocked — No blockers for the fallback behavior. The system still needs NASA POWER access to calculate weather-adjusted results.
 - Next — Restart the local app and verify a photo-only submission shows the bundled demo readings, then upload a real CSV to confirm it overrides the fallback.

@@ -28,6 +28,7 @@ class Analysis:
     detection: DetectionSummary | None = None
     gradcam_png: bytes | None = None
     demo_csv_used: bool = False
+    history_csv_used: bool = False
 
 
 def summarize(
@@ -40,6 +41,7 @@ def summarize(
     missing_weather_days: tuple[date, ...] = (),
     detection: DetectionSummary | None = None,
     demo_csv_used: bool = False,
+    history_csv_used: bool = False,
 ) -> Analysis:
     assessment = assess_pattern(days)
     loss = calculate_loss(days, assessment, tariff=tariff, cleaning_cost=cleaning_cost)
@@ -53,7 +55,10 @@ def summarize(
         select=select,
     )
     gradcam_png = getattr(prediction, "gradcam_png", None) if prediction else None
-    return Analysis(days, assessment, loss, report, missing_weather_days, detection, gradcam_png, demo_csv_used)
+    return Analysis(
+        days, assessment, loss, report, missing_weather_days, detection, gradcam_png,
+        demo_csv_used, history_csv_used,
+    )
 
 
 def analyze_output(
@@ -67,6 +72,7 @@ def analyze_output(
     select: Callable[[dict], list[str]] | None = None,
     detection: DetectionSummary | None = None,
     demo_csv_used: bool = False,
+    history_csv_used: bool = False,
 ) -> Analysis:
     weather_by_day: dict[date, dict[int, WeatherHour]] = defaultdict(dict)
     for reading in weather:
@@ -84,5 +90,6 @@ def analyze_output(
         days.append(DailyOutput(day, actual_kwh, expected, clarity))
     return summarize(
         days, tariff=tariff, cleaning_cost=cleaning_cost, prediction=prediction, select=select,
-        missing_weather_days=tuple(missing), detection=detection, demo_csv_used=demo_csv_used,
+        missing_weather_days=tuple(missing), detection=detection,
+        demo_csv_used=demo_csv_used, history_csv_used=history_csv_used,
     )

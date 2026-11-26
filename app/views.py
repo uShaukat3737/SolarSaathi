@@ -251,6 +251,10 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         'Upload your own CSV for a household-specific output estimate.</p>'
         if analysis.demo_csv_used else ""
     )
+    history_csv_note = (
+        '<p class="notice">Saved inverter history was included; newly uploaded readings were added by date.</p>'
+        if analysis.history_csv_used and not analysis.demo_csv_used else ""
+    )
     pattern = f'<p class="pattern">{escape(report.pattern)}</p>' if analysis.days else ""
     loss_basis = (
         '<p class="loss-basis">The loss estimate compares inverter energy with weather-adjusted expected '
@@ -268,7 +272,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     <section id="results" class="results" aria-label="Analysis results">
       <section class="card report" aria-labelledby="report-title">
         <h2 id="report-title">Maintenance report</h2>
-        {sample_note}{demo_csv_note}{missing}{outages}{pattern}
+        {sample_note}{demo_csv_note}{history_csv_note}{missing}{outages}{pattern}
         <div class="metrics">{photo}{loss}</div>
         {loss_basis}{detection}{photo_output}{photo_visualizations}
         <p class="recommendation">{escape(report.recommendation)}</p>
@@ -370,9 +374,10 @@ def render_page(fields, analysis, *, sample: bool, error: str) -> str:
           <section class="card" aria-labelledby="csv-title">
             <h2 id="csv-title">Inverter readings</h2>
             <label>Upload a CSV with dates and energy in kWh<input name="csv" type="file" accept=".csv,text/csv"></label>
-            <p class="field-help">If you leave this empty, the bundled demo CSV will be used.</p>
+            <p class="field-help">Starts with the demo history; later uploads are added by date in this browser.</p>
           </section>
         </div>
+        <input type="hidden" name="history_csv" id="history-csv" value="">
         <div class="actions">
           <button type="submit" name="mode" value="analyze">Analyze system</button>
           <button type="submit" name="mode" value="sample" class="secondary">Run sample</button>

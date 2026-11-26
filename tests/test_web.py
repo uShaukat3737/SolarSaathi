@@ -34,6 +34,32 @@ class WebTest(unittest.TestCase):
         html = render_page({**DEFAULTS, **fields}, analysis, sample=False, error="")
         self.assertIn("bundled demo readings were used", html)
 
+    def test_uploaded_csv_extends_saved_history_by_date(self):
+        import json
+        from app.web import analyze_form
+
+        start = datetime(2025, 5, 31, 19, tzinfo=timezone.utc)
+        hours = [
+            WeatherHour(start + timedelta(hours=index), 500, 0, 500, 25, 500)
+            for index in range(24 * 2)
+        ]
+        fields = {
+            "capacity": "5", "latitude": "33.7", "longitude": "73.1",
+            "tilt": "", "azimuth": "", "tariff": "35", "cleaning_cost": "",
+        }
+        history = json.dumps(["date,kwh\n2025-06-01,10\n"]).encode()
+        uploaded = b"date,kwh\n2025-06-02,12\n"
+
+        analysis, sample = analyze_form(
+            fields, {"history_csv": history, "csv": uploaded},
+            lambda *_: hours, None, None, None,
+        )
+
+        self.assertFalse(sample)
+        self.assertTrue(analysis.history_csv_used)
+        self.assertFalse(analysis.demo_csv_used)
+        self.assertEqual([row.actual_kwh for row in analysis.days], [10.0, 12.0])
+
     def test_profile_photo_and_csv_return_a_safe_grounded_report(self):
         from app.web import create_app
 
@@ -419,6 +445,8 @@ class WebTest(unittest.TestCase):
         self.assertEqual(status[0][0], "200 OK")
         self.assertEqual(status[0][1]["Content-Type"], "text/javascript")
         self.assertIn(b"localStorage", script)
+        self.assertIn(b"inverter-history", script)
+        self.assertIn(b"/demo/inverter_gradual_soiling.csv", script)
         self.assertIn(b"output-chart", script)
 
     def test_mobile_styles_keep_forms_actions_and_tables_usable(self):

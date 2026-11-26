@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 from email import policy
 from email.parser import BytesParser
 from io import BytesIO
+import json
 import logging
 from pathlib import Path
 from urllib.error import URLError
@@ -27,6 +28,7 @@ LOCAL_ORIGIN_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 STATIC_DIR = Path(__file__).with_name("static")
 DEMO_CSV_PATH = Path(__file__).resolve().parent.parent / "demo" / "inverter_gradual_soiling.csv"
 ASSETS = {"/static/dashboard.css": "text/css", "/static/dashboard.js": "text/javascript"}
+DEMO_CSV_ROUTE = "/demo/inverter_gradual_soiling.csv"
 DEFAULTS = {"city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}
 SECURITY_HEADERS = (
     ("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"),
@@ -90,7 +92,7 @@ def read_form(environ) -> tuple[dict[str, str], dict[str, bytes]]:
     fields, files = {}, {}
     for part in message.iter_parts():
         name = part.get_param("name", header="content-disposition")
-        if name not in DEFAULTS and name not in ("mode", "csv", "photo"):
+        if name not in DEFAULTS and name not in ("mode", "csv", "photo", "history_csv"):
             continue
         if name in fields or name in files:
             raise ValueError("The upload contains repeated form fields.")
@@ -98,6 +100,11 @@ def read_form(environ) -> tuple[dict[str, str], dict[str, bytes]]:
         if value is None or part.defects:
             raise ValueError("The upload contains an invalid field.")
         if name in ("csv", "photo"):
+            files[name] = value
+            continue
+        if name == "history_csv":
+            if len(value) > MAX_FORM_BYTES:
+                raise ValueError("Saved inverter history is too large.")
             files[name] = value
             continue
         if len(value) > MAX_FIELD_LENGTH:
@@ -136,16 +143,30 @@ def analyze_form(fields, files, weather, predict, detector, select):
         raise ValueError("Enter a rooftop system capacity up to 10,000 kW.")
     sample = fields.get("mode") == "sample"
     demo_csv_used = False
+    history_csv_used = bool(files.get("history_csv"))
+    history = {}
+    if not sample and files.get("history_csv"):
+        try:
+            history_payload = json.loads(files["history_csv"].decode("utf-8"))
+        except (UnicodeError, json.JSONDecodeError) as error:
+            raise ValueError("Saved inverter history could not be read.") from error
+        if not isinstance(history_payload, list) or not history_payload or not all(isinstance(item, str) for item in history_payload):
+            raise ValueError("Saved inverter history could not be read.")
+        for content in history_payload:
+            history.update(parse_inverter_csv(content))
     if not sample and not files.get("csv"):
-        files = dict(files)
-        files["csv"] = load_demo_csv()
-        demo_csv_used = True
+        demo_history = parse_inverter_csv(load_demo_csv().decode("utf-8"))
+        if not history:
+            history = demo_history
+        if history == demo_history:
+            demo_csv_used = True
+            history_csv_used = False
     tariff = form_number(fields["tariff"], "tariff", maximum=100_000) if fields["tariff"] else SAMPLE_TARIFF
     cost = form_number(fields["cleaning_cost"], "cleaning cost", maximum=100_000_000) if fields["cleaning_cost"] else None
     if sample:
         expected = {date(2025, 6, 1) + timedelta(days=index): profile.capacity_kw * SAMPLE_DAILY_KWH_PER_KW for index in range(SAMPLE_DAYS)}
         return summarize(generate_output(expected, "soiling"), tariff=tariff, cleaning_cost=cost), True
-    if not files.get("photo") and not files.get("csv"):
+    if not files.get("photo") and not files.get("csv") and not history:
         raise ValueError("Upload a panel photo or inverter CSV to analyze your system.")
     prediction = None
     detection = None
@@ -167,14 +188,16 @@ def analyze_form(fields, files, weather, predict, detector, select):
         prediction = predict(photo)
     if weather is None:
         raise ValueError("Configure NASA POWER before analyzing inverter readings.")
-    actual = parse_inverter_csv(files["csv"].decode("utf-8-sig"))
+    actual = dict(history)
+    if files.get("csv"):
+        actual.update(parse_inverter_csv(files["csv"].decode("utf-8-sig")))
     if min(actual).year < MIN_WEATHER_YEAR:
         raise ValueError("Hourly weather is available for dates from 2001 onward.")
     hours = weather(profile.latitude, profile.longitude, min(actual) - timedelta(days=1), max(actual))
     return analyze_output(
         actual, profile, hours, tariff=tariff, cleaning_cost=cost,
         prediction=prediction, select=select, detection=detection,
-        demo_csv_used=demo_csv_used,
+        demo_csv_used=demo_csv_used, history_csv_used=history_csv_used,
     ), False
 
 
@@ -183,7 +206,10 @@ def create_app(*, weather=None, predict=None, detector=None, select=None):
         path, method = environ.get("PATH_INFO", "/"), environ.get("REQUEST_METHOD", "GET")
         status, content_type = "200 OK", "text/html; charset=utf-8"
         fields, analysis, sample, error = DEFAULTS.copy(), None, False, ""
-        if path in ASSETS and method == "GET" and (STATIC_DIR / Path(path).name).is_file():
+        if path == DEMO_CSV_ROUTE and method == "GET":
+            body = load_demo_csv()
+            content_type = "text/csv; charset=utf-8"
+        elif path in ASSETS and method == "GET" and (STATIC_DIR / Path(path).name).is_file():
             body = (STATIC_DIR / Path(path).name).read_bytes()
             content_type = ASSETS[path]
         elif path == "/" and method in ("GET", "POST"):

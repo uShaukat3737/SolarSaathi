@@ -21,6 +21,64 @@ function storeProfile(form) {
   }
 }
 
+async function setupInverterHistory(form) {
+  const key = "solarsaathi.inverter-history.v1";
+  const pendingKey = "solarsaathi.inverter-history.pending.v1";
+  const historyField = form.elements.namedItem("history_csv");
+  const csvInput = form.elements.namedItem("csv");
+  if (!historyField || !csvInput) return;
+
+  function readHistory() {
+    try {
+      const value = JSON.parse(window.localStorage.getItem(key) || "null");
+      return Array.isArray(value) && value.every(item => typeof item === "string") ? value : [];
+    } catch (error) {
+      console.warn("SolarSaathi inverter history could not be loaded", error.name);
+      return [];
+    }
+  }
+
+  async function initialHistory() {
+    let history = readHistory();
+    if (history.length) return history;
+    try {
+      const response = await fetch("/demo/inverter_gradual_soiling.csv", { credentials: "same-origin" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      history = [await response.text()];
+      window.localStorage.setItem(key, JSON.stringify(history));
+    } catch (error) {
+      console.warn("SolarSaathi demo inverter history could not be loaded", error.name);
+    }
+    return history;
+  }
+
+  const savedPending = sessionStorage.getItem(pendingKey);
+  if (savedPending) {
+    if (document.querySelector(".error")) {
+      try { window.localStorage.setItem(key, savedPending); } catch (error) { console.warn("SolarSaathi inverter history could not be restored", error.name); }
+    }
+    sessionStorage.removeItem(pendingKey);
+  }
+  const history = await initialHistory();
+  historyField.value = JSON.stringify(history);
+
+  form.addEventListener("submit", async event => {
+    if (event.submitter?.value === "sample") return;
+    event.preventDefault();
+    const currentHistory = readHistory().length ? readHistory() : await initialHistory();
+    const uploaded = csvInput.files[0];
+    const nextHistory = uploaded ? [...currentHistory, await uploaded.text()] : currentHistory;
+    try {
+      sessionStorage.setItem(pendingKey, JSON.stringify(currentHistory));
+      window.localStorage.setItem(key, JSON.stringify(nextHistory));
+    } catch (error) {
+      console.warn("SolarSaathi inverter history could not be saved", error.name);
+    }
+    historyField.value = JSON.stringify(nextHistory);
+    HTMLFormElement.prototype.submit.call(form);
+  });
+}
+
 function setupReminder() {
   const form = document.querySelector("#reminder-form");
   if (!form) return;
@@ -194,6 +252,7 @@ function drawChart(canvas, rows) {
 
 const form = document.querySelector("#analysis-form");
 if (form) storeProfile(form);
+if (form) setupInverterHistory(form);
 setupReminder();
 const chart = document.querySelector("#output-chart");
 if (chart) drawChart(chart, [...document.querySelectorAll("#output-table tbody tr")]);

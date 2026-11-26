@@ -11,7 +11,7 @@ These are ready-to-upload photo examples for the four SolarSaathi labels:
 
 These confidence values are observed outputs, not guarantees. Upload `panel_photo_clean.jpg` by itself to see the all-clear message. To demo output analysis, pair `panel_photo_dusty.jpg` with `inverter_gradual_soiling.csv`. The CSV contains example daily readings from June 1–30, 2025; it is not paired with the photo and does not describe the photo's household.
 
-Suggested profile: Islamabad, 5 kW, latitude 33.7, longitude 73.1, and a tariff of PKR 35/kWh. Set `SOLARSAATHI_NASA_POWER_URL` as described in the root [README](../README.md) to calculate weather-adjusted output and PKR loss. If no CSV is uploaded, the web app automatically uses `inverter_gradual_soiling.csv` and labels the report as demo data. A clean photo does not suppress an output warning or possible detector defect.
+Suggested profile: Islamabad, 5 kW, latitude 33.7, longitude 73.1, and a tariff of PKR 35/kWh. Set `SOLARSAATHI_NASA_POWER_URL` as described in the root [README](../README.md) to calculate weather-adjusted output and PKR loss. The web app starts with `inverter_gradual_soiling.csv`; later CSV uploads are saved in that browser and added by date, so a new month extends the chart and trend. A clean photo does not suppress an output warning or possible detector defect.
 
 ## Source and limitations
 
