@@ -129,3 +129,7 @@ The corrected comparison shows that EfficientNetV2-S was previously penalized by
 The source has no panel IDs, so `vision.grouped_split` used frozen ImageNet ResNet18 embeddings at cosine threshold 0.95 to form 520 visual groups, then assigned complete groups to 389 train / 83 validation / 84 test images. This is a proxy for same-panel grouping, not ground-truth metadata; report it with that limitation.
 
 EfficientNetV2-S was retrained with the corrected protocol on this split. Best validation macro F1 was **0.9401** with 100% physical-damage recall, but held-out test macro F1 was **0.8066** with **66.7% physical-damage recall** (9 damage images). The 0.85 target therefore does not hold on the leakage-reduced estimate. Do not promote this grouped checkpoint over the current production checkpoint; use the grouped result as the honest robustness number.
+
+## Run 13 — detector overlay and loss explanation, 2026-11-26
+
+Added a bounded labeled JPEG preview of the detected panel and possible-defect boxes, human-readable detector labels, and a report explanation that separates image-space box area from inverter/weather/tariff-based PKR loss. The explanation only describes a defect as a possible contributor when the observed output pattern is consistent; it does not claim causation. No model, dataset, checkpoint, or evaluation metric changed. The 49-test suite passes, and the synthetic 20% example was checked in a browser at 320, 390, and 1366 px.

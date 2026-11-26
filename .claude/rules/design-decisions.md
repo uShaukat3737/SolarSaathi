@@ -124,6 +124,12 @@ Grad-CAM is an explanatory overlay, not a diagnosis or a localization guarantee.
 
 ---
 
+## Detector overlay and output-loss relationship
+
+The app draws the optional YOLO panel and possible-defect boxes over a bounded JPEG preview so users can see what the detector marked. The displayed box-area percentage is approximate image area; it can include unaffected pixels and is not a percentage of lost generation. PKR loss remains computed only from inverter readings versus weather-adjusted expected output and the tariff. The report may describe a visible issue as a possible contributor when the output pattern is consistent, but it never claims the image proves causation.
+
+---
+
 ## Licensing
 
 The Kaggle photo set is **CC BY-NC-SA 4.0** (non-commercial). Fine for the course; a commercial launch would retrain on cleared photos. State it once in reports/write-ups — the user cares about performance, not commercial readiness.

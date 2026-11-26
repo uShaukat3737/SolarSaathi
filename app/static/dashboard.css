@@ -53,6 +53,10 @@ button.secondary:hover { background: #eaf1eb; }
 .gradcam { margin-block: .75rem; max-width: 100%; }
 .gradcam img { display: block; width: 100%; max-width: 36rem; height: auto; border: 1px solid var(--border); border-radius: .55rem; }
 .gradcam figcaption { margin-top: .35rem; color: var(--muted); font-size: .85rem; }
+.detection-overlay { margin-block: .75rem; margin-inline: 0; max-width: 100%; }
+.detection-overlay img { display: block; width: 100%; max-width: 48rem; height: auto; border: 1px solid var(--border); border-radius: .55rem; }
+.detection-overlay figcaption { margin-top: .35rem; color: var(--muted); font-size: .85rem; }
+.photo-output-explanation, .loss-basis { margin-block: .75rem; color: #33483f; }
 .sources li + li { margin-top: .55rem; }
 .sources a { overflow-wrap: anywhere; }
 .sources p { color: var(--muted); }

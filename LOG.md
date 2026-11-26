@@ -78,3 +78,8 @@
 - Done — Reviewed 10 retrieval scenarios; 7 returned fully relevant guidance, 3 partial, none wholly irrelevant or unsafe. The detailed scenario inputs, returned IDs, sources, and notes are in `eval/results/retrieval_relevance_audit.json`. Visually checked the sample form/report at 320 px, 390 px, and 1366 px in a browser. Fixed a results-grid min-width bug found on mobile; page-level horizontal overflow is gone, while the wide inverter table scrolls internally. The regression test failed before the CSS fix and passed afterward.
 - Blocked — The three partial retrieval cases show opportunities to improve conditional-cleaning, insufficient-data, and outage-dominated bird guidance. Browser sizes were emulated, not physical devices. India generation data is not downloaded; the primary four-class external photo evaluation remains pending.
 - Next — Resume with the highest-value retrieval improvements only if time permits, then consider the India-data sanity check, finish the write-up/demo, and run a clean-environment final verification.
+
+## 2026-11-26 (detector overlay and loss explanation)
+- Done — Added a labeled panel/defect-box image overlay and a plain-language explanation that reports inverter-based PKR loss separately from approximate photo-box area. The report relates visible defects to output patterns cautiously and does not infer causation. All 49 tests pass; the synthetic 20% bird-dropping example was visually checked at 320, 390, and 1366 px with no page overflow.
+- Blocked — Detector box coverage remains approximate and can include unaffected pixels; no new model training or accuracy claims were made.
+- Next — Resume the remaining Week 2 write-up, demo recording, and external validation work.

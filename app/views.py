@@ -15,6 +15,12 @@ PROFILE_FIELDS = (
     ("cleaning_cost", "Cleaning quote (PKR)", "number", "Optional"),
 )
 
+DETECTION_LABELS = {
+    "bird_drop": "bird droppings",
+    "cracked": "cracking",
+    "dusty": "dust/dirt",
+}
+
 
 def profile_inputs(fields: dict[str, str]) -> str:
     return "".join(
@@ -44,6 +50,78 @@ def output_table(analysis: Analysis) -> str:
     </section>"""
 
 
+def _defect_name(class_name: str) -> str:
+    return DETECTION_LABELS.get(class_name, class_name.replace("_", " "))
+
+
+def _photo_output_explanation(analysis: Analysis) -> str:
+    detection = analysis.detection
+    defects = detection.defects if detection else ()
+    if defects:
+        issue_names = [_defect_name(item.class_name) for item in defects]
+        observation = f"The detector marked possible {', '.join(escape(name) for name in issue_names)}."
+        if detection.affected_area_pct is not None:
+            observation += (
+                f" Their bounding boxes cover approximately {detection.affected_area_pct:.1f}% "
+                "of the panel area (estimated against the detected panel box)."
+            )
+    elif analysis.report.label and analysis.report.label != "Clean":
+        observation = (
+            f"The photo classifier suggests possible "
+            f"{escape(analysis.report.label.lower())}; no defect box was available to show its location."
+        )
+        issue_names = [analysis.report.label.lower()]
+    else:
+        return ""
+
+    if not analysis.days and analysis.missing_weather_days:
+        relationship = (
+            "Weather-adjusted inverter comparisons were unavailable for the uploaded dates, so this photo "
+            "alone cannot provide an output-loss estimate or show whether the visible finding affected generation."
+        )
+    elif not analysis.days:
+        relationship = (
+            "No inverter readings were uploaded, so this photo alone cannot provide an output-loss estimate "
+            "or show whether the visible finding affected generation."
+        )
+    elif analysis.assessment.pattern == "insufficient_data":
+        relationship = (
+            "There are too few clear inverter/weather days to assess an output pattern, so a link to this "
+            "photo finding cannot be established."
+        )
+    elif analysis.assessment.pattern == "no_pattern":
+        relationship = (
+            "The inverter readings do not show a clear output pattern, so there is not enough evidence to "
+            "link this photo finding to reduced generation."
+        )
+    elif analysis.assessment.pattern == "possible_soiling":
+        loss_context = (
+            f" The estimated loss is PKR {analysis.loss.total_pkr:,.2f} over the uploaded dates."
+            if analysis.loss.total_pkr > 0
+            else ""
+        )
+        relationship = (
+            "The inverter readings also show possible gradual soiling. Visible "
+            f"{', '.join(escape(name) for name in issue_names)} could be a contributor."
+            f"{loss_context} This comparison cannot confirm that the photo finding caused the loss."
+        )
+    else:
+        loss_context = (
+            f" An estimated PKR {analysis.loss.total_pkr:,.2f} loss is reported for the uploaded dates."
+            if analysis.loss.total_pkr > 0
+            else ""
+        )
+        relationship = (
+            f"The inverter readings show {escape(analysis.report.pattern.lower())}.{loss_context} "
+            "That output pattern may have another cause; this check cannot confirm the photo finding caused it."
+        )
+
+    return (
+        f'<p class="photo-output-explanation">{observation} {relationship} '
+        "Box coverage is an image-area estimate; it does not mean the same percentage of electricity was lost.</p>"
+    )
+
+
 def result_sections(analysis: Analysis, *, sample: bool) -> str:
     report = analysis.report
     source_list = "".join(
@@ -64,9 +142,28 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         if panel is None and not defects:
             detection = '<p class="notice">No panel or visible defect boxes were detected.</p>'
         else:
-            defect_text = ", ".join(f"{escape(item.class_name)} ({item.confidence:.1%})" for item in defects) or "none"
-            area = f" Approximate affected area: {analysis.detection.affected_area_pct:.2f}%." if analysis.detection.affected_area_pct is not None else " Affected area unavailable because no panel box was detected."
-            detection = f'<p class="notice">Detector: {len(defects)} possible defect(s): {defect_text}.{area} Bounding-box area is an estimate.</p>'
+            defect_text = ", ".join(
+                f"Possible {escape(_defect_name(item.class_name))} ({item.confidence:.1%})" for item in defects
+            ) or "No defects"
+            area = (
+                f" Bounding-box area: approximately {analysis.detection.affected_area_pct:.1f}% of the panel."
+                if analysis.detection.affected_area_pct is not None
+                else " Area estimate unavailable because no panel box was detected."
+            )
+            overlay = ""
+            if analysis.detection.overlay_jpeg:
+                encoded = b64encode(analysis.detection.overlay_jpeg).decode("ascii")
+                overlay = (
+                    '<figure class="detection-overlay"><img '
+                    f'src="data:image/jpeg;base64,{encoded}" '
+                    'alt="Panel photo with a green panel outline and red possible-defect boxes">'
+                    "<figcaption>Green outlines mark the detected panel; red boxes mark possible defects. "
+                    "Boxes can include unaffected pixels and are not exact defect boundaries.</figcaption></figure>"
+                )
+            detection = (
+                f'<p class="notice detector-summary">Detector: {len(defects)} possible defect(s): '
+                f'{defect_text}.{area}</p>{overlay}'
+            )
     loss = ""
     if analysis.loss.months:
         loss = f'<div class="metric"><span>Estimated loss over uploaded days</span><strong>PKR {report.loss_pkr:,.2f}</strong></div>'
@@ -80,13 +177,20 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     outages = f'<p class="notice">Zero-output days excluded from fault and loss estimates: {outage_count}.</p>' if outage_count else ""
     sample_note = '<p class="notice">Sample report using simulated inverter readings and expected generation.</p>' if sample else ""
     pattern = f'<p class="pattern">{escape(report.pattern)}</p>' if analysis.days else ""
+    loss_basis = (
+        '<p class="loss-basis">The loss estimate compares inverter energy with weather-adjusted expected '
+        'generation over the uploaded dates, then values that gap using your tariff. It is not calculated '
+        "from the photo's defect-box area.</p>"
+        if analysis.loss.months else ""
+    )
+    photo_output = _photo_output_explanation(analysis)
     return f"""
     <section id="results" class="results" aria-label="Analysis results">
       <section class="card report" aria-labelledby="report-title">
         <h2 id="report-title">Maintenance report</h2>
         {sample_note}{missing}{outages}{pattern}
         <div class="metrics">{photo}{loss}</div>
-        {detection}
+        {loss_basis}{detection}{photo_output}
         {gradcam}
         <p class="recommendation">{escape(report.recommendation)}</p>
         <h3>Maintenance sources</h3><ul class="sources">{source_list}</ul>

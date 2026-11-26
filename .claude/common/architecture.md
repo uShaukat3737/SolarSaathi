@@ -24,7 +24,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **vision/dataset_prep.py** | Maps 6 Kaggle classes → 4 labels, drops snow/electrical, perceptual-hash dedup (4-bit, test→val→train priority), writes `eval/results/dataset_split.json` |
 | **vision/dataset_dedup.py** | Cross-split duplicate finder |
 | **vision/grouped_split.py** | Visual-group proxy split using frozen ImageNet embeddings; records the no-panel-ID limitation |
-| **vision/detection.py** | Optional YOLO panel/defect boxes and bounding-box affected-area estimate |
+| **vision/detection.py** | Optional YOLO panel/defect boxes, bounded labeled JPEG overlay, and bounding-box affected-area estimate |
 | **vision/models.py** | `build_model()` for `resnet18`, `efficientnet_v2_s`, `mobilenet_v2` (ImageNet weights) |
 | **vision/train.py** | Fine-tuning CLI: `--epochs --device --robust --test --resume --model`; records per-epoch validation macro F1, per-class P/R, confusion matrix |
 | **vision/training_state.py** | Atomic per-epoch save/restore of model, optimizer, RNG, history |
@@ -41,7 +41,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **genai/kb.py** | Curated passages from Canadian Solar, DOE, NREL with source URLs |
 | **genai/report.py** | Retrieves ≤ 3 passages by label/pattern, builds `MaintenanceReport` |
 | **genai/hosted.py** | Optional chat-completions client (`SOLARSAATHI_LLM_URL/MODEL/API_KEY`), no redirects, response size cap |
-| **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, sample run, chart, security headers, escaped output |
+| **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, labeled detector overlay, cautious photo/output explanation, sample run, chart, security headers, escaped output |
 | **app/__main__.py** | `serve` and `report` subcommands |
 
 ## Colab notebook (`notebooks/train_classifier.ipynb`, 18 cells)

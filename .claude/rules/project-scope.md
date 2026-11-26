@@ -44,7 +44,7 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 | Colab | Notebook with Drive checkpoints, GitHub/ZIP checkout, emergency export/restore | ✓ |
 | Detection | YOLOv8m trained/evaluated and wired into the app: held-out test mAP@50 0.954 / mAP@50-95 0.822 (no `bird_drop` in test split) | ✓ |
 | Local setup | RTX 3080 `.venv`, restartable logged runner `vision.run_stages`, fsynced checkpoints, Colab artifacts in `runs/week-1/` and `checkpoints/` | ✓ |
-| Photo UX | Mobile-responsive dashboard, 224 px/blur photo checks, Grad-CAM overlays, and browser-verified layouts at phone/laptop widths | ✓ |
+| Photo UX | Mobile-responsive dashboard, 224 px/blur photo checks, Grad-CAM overlays, labeled detector boxes, cautious photo/output explanation, and browser-verified layouts at phone/laptop widths | ✓ |
 | Retrieval relevance | 10 scenarios reviewed: 7 fully relevant, 3 partial, none unsafe | ✓ |
 | Supplementary domain-shift stress test | Roboflow CC BY 4.0 rooftop-array bird-drop recall: 1/20 (5%), descriptive only because source photos appear to share an installation | ✓ |
 

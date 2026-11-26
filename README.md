@@ -23,7 +23,7 @@ The fair benchmark uses 224×224 inputs and fine-tunes the final feature stage p
 
 The leakage-reduced check uses `vision.grouped_split` to cluster visually similar images because the source has no panel IDs. Its EfficientNetV2-S held-out macro F1 is 0.807, so the 0.85 target is not claimed as robust.
 
-When `checkpoints/yolo_best.pt` and Ultralytics are available, photo reports also show detected panel/defect boxes and an approximate affected area based on bounding-box area. Detection is optional; classifier reports still work without the detector.
+When `checkpoints/yolo_best.pt` and Ultralytics are available, photo reports show the detected panel and possible defects in a labeled image overlay, plus an approximate bounding-box area. The report explains that this image area is not an estimate of lost electricity. If inverter readings are also available, it describes the observed output pattern and PKR estimate separately, and whether the photo finding could be relevant; it does not claim the photo proves the cause. Detection is optional; classifier reports still work without the detector.
 
 Uploaded photos must be at least 224 x 224 pixels and pass a Laplacian blur check. The web and CLI reports also generate a Grad-CAM overlay for the selected classifier checkpoint when image inference succeeds. The overlay indicates areas that influenced the model and is not a diagnostic explanation.
 

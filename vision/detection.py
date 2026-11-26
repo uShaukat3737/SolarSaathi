@@ -1,9 +1,20 @@
 """Optional YOLO panel/defect inference for the web report."""
 from dataclasses import dataclass
+from io import BytesIO
+import math
 from pathlib import Path
 from typing import BinaryIO, Callable
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+MAX_OVERLAY_EDGE = 1280
+PANEL_COLOR = (0, 120, 70)
+DEFECT_COLOR = (190, 35, 35)
+DEFECT_LABELS = {
+    "bird_drop": "Bird droppings",
+    "cracked": "Cracked",
+    "dusty": "Dusty",
+}
 
 
 @dataclass(frozen=True)
@@ -25,6 +36,7 @@ class DetectionSummary:
     panel: DetectionBox | None
     defects: tuple[DetectionBox, ...]
     affected_area_pct: float | None
+    overlay_jpeg: bytes | None = None
 
 
 class Detector:
@@ -60,7 +72,8 @@ class Detector:
         affected = None
         if panel is not None and panel.area > 0 and defects:
             affected = min(100.0, sum(item.area for item in defects) / panel.area * 100.0)
-        return DetectionSummary(panel, defects, affected)
+        overlay = _annotated_preview(image, detections)
+        return DetectionSummary(panel, defects, affected, overlay)
 
 
 def _tolist(value):
@@ -69,6 +82,49 @@ def _tolist(value):
     if hasattr(value, "tolist"):
         value = value.tolist()
     return value
+
+
+def _annotated_preview(image: Image.Image, detections: list[DetectionBox]) -> bytes | None:
+    if not detections:
+        return None
+
+    original_width, original_height = image.size
+    preview = image.copy()
+    preview.thumbnail((MAX_OVERLAY_EDGE, MAX_OVERLAY_EDGE), Image.Resampling.LANCZOS)
+    scale_x = preview.width / original_width
+    scale_y = preview.height / original_height
+    line_width = max(2, round(min(preview.size) / 300))
+    font = ImageFont.load_default(size=14)
+    draw = ImageDraw.Draw(preview)
+
+    for detection in detections:
+        if not all(math.isfinite(value) for value in (detection.x1, detection.y1, detection.x2, detection.y2)):
+            continue
+        x1 = max(0, min(preview.width - 1, round(detection.x1 * scale_x)))
+        y1 = max(0, min(preview.height - 1, round(detection.y1 * scale_y)))
+        x2 = max(0, min(preview.width - 1, round(detection.x2 * scale_x)))
+        y2 = max(0, min(preview.height - 1, round(detection.y2 * scale_y)))
+        if x2 <= x1 or y2 <= y1:
+            continue
+
+        is_panel = detection.class_name == "panel"
+        color = PANEL_COLOR if is_panel else DEFECT_COLOR
+        if is_panel:
+            label = "Panel"
+        else:
+            defect_label = DEFECT_LABELS.get(detection.class_name, detection.class_name.replace("_", " "))
+            label = f"Possible {defect_label.lower()}"
+        draw.rectangle((x1, y1, x2, y2), outline=color, width=line_width)
+        text_bounds = draw.textbbox((0, 0), label, font=font)
+        label_height = text_bounds[3] - text_bounds[1]
+        label_width = text_bounds[2] - text_bounds[0]
+        label_top = max(0, y1 - label_height - 6)
+        draw.rectangle((x1, label_top, x1 + label_width + 8, label_top + label_height + 6), fill=color)
+        draw.text((x1 + 4, label_top + 3), label, fill=(255, 255, 255), font=font)
+
+    output = BytesIO()
+    preview.save(output, format="JPEG", quality=82, optimize=True)
+    return output.getvalue()
 
 
 def load_detector(checkpoint: Path, *, model_factory: Callable[[Path], object] | None = None) -> Detector:
