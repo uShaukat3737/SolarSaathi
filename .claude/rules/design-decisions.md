@@ -118,7 +118,7 @@ Before recommending any new dataset: confirm it is ordinary RGB photos of whole 
 
 ## Photo quality and Grad-CAM
 
-Photo uploads are checked for at least 224 x 224 pixels and Laplacian blur before inference. The quality threshold prevents clearly unusable submissions without replacing the classifier or output-gap engine.
+Photo uploads are checked for at least 224 x 224 pixels, Laplacian blur, and local image structure before inference. Noise-like inputs are rejected before either photo model runs. When YOLO is available, its panel box is checked before classifier inference; if no panel is found, the user is asked to upload a clear panel photo. This can reject real panels if the detector misses them, so the message describes an unverified upload rather than claiming no panel exists.
 
 Grad-CAM is an explanatory overlay, not a diagnosis or a localization guarantee. It uses the last convolutional feature map, is added only after successful classification, and must be labelled as areas influencing the model.
 

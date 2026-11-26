@@ -11,9 +11,9 @@ MAX_OVERLAY_EDGE = 1280
 PANEL_COLOR = (0, 120, 70)
 DEFECT_COLOR = (190, 35, 35)
 DEFECT_LABELS = {
-    "bird_drop": "Bird droppings",
-    "cracked": "Cracked",
-    "dusty": "Dusty",
+    "bird_drop": "bird droppings",
+    "cracked": "cracking",
+    "dusty": "dust/dirt",
 }
 
 
@@ -113,14 +113,18 @@ def _annotated_preview(image: Image.Image, detections: list[DetectionBox]) -> by
             label = "Panel"
         else:
             defect_label = DEFECT_LABELS.get(detection.class_name, detection.class_name.replace("_", " "))
-            label = f"Possible {defect_label.lower()}"
+            label = f"Possible {defect_label}"
         draw.rectangle((x1, y1, x2, y2), outline=color, width=line_width)
         text_bounds = draw.textbbox((0, 0), label, font=font)
         label_height = text_bounds[3] - text_bounds[1]
         label_width = text_bounds[2] - text_bounds[0]
+        label_left = max(0, min(x1, preview.width - label_width - 8))
         label_top = max(0, y1 - label_height - 6)
-        draw.rectangle((x1, label_top, x1 + label_width + 8, label_top + label_height + 6), fill=color)
-        draw.text((x1 + 4, label_top + 3), label, fill=(255, 255, 255), font=font)
+        draw.rectangle(
+            (label_left, label_top, label_left + label_width + 8, label_top + label_height + 6),
+            fill=color,
+        )
+        draw.text((label_left + 4, label_top + 3), label, fill=(255, 255, 255), font=font)
 
     output = BytesIO()
     preview.save(output, format="JPEG", quality=82, optimize=True)

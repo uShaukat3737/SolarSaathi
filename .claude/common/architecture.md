@@ -29,7 +29,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **vision/train.py** | Fine-tuning CLI: `--epochs --device --robust --test --resume --model`; records per-epoch validation macro F1, per-class P/R, confusion matrix |
 | **vision/training_state.py** | Atomic per-epoch save/restore of model, optimizer, RNG, history |
 | **vision/classifier.py** | CPU inference: `load_classifier(checkpoint)` → `Prediction(label, confidence)`; 224 px input; Grad-CAM overlay |
-| **vision/photo_quality.py** | Minimum-dimension and Laplacian-blur checks before photo inference |
+| **vision/photo_quality.py** | Minimum-dimension, Laplacian-blur, and noise-like structure checks before photo inference |
 | **eval/domain_shift.py** | Licensed-manifest classifier evaluation with macro F1, confusion matrix, split drops, and provenance |
 | **eval/bird_drop_stress_test.py** | Positive-only COCO stress test; keeps source images, excludes rotated variants, deduplicates, and reports bird-dropping recall |
 | **pvmodel/nasa_power.py** | Hourly irradiance/temperature client; HTTPS-only, size/time limits, cache under `data/cache/nasa`; URL from `SOLARSAATHI_NASA_POWER_URL` |
@@ -41,7 +41,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **genai/kb.py** | Curated passages from Canadian Solar, DOE, NREL with source URLs |
 | **genai/report.py** | Retrieves ≤ 3 passages by label/pattern, builds `MaintenanceReport` |
 | **genai/hosted.py** | Optional chat-completions client (`SOLARSAATHI_LLM_URL/MODEL/API_KEY`), no redirects, response size cap |
-| **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, labeled detector overlay, cautious photo/output explanation, sample run, chart, security headers, escaped output |
+| **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, panel verification before classification, labeled detector overlay, cautious photo/output explanation, sample run, chart, security headers, escaped output |
 | **app/__main__.py** | `serve` and `report` subcommands |
 
 ## Colab notebook (`notebooks/train_classifier.ipynb`, 18 cells)

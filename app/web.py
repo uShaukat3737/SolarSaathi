@@ -26,7 +26,7 @@ STATIC_DIR = Path(__file__).with_name("static")
 ASSETS = {"/static/dashboard.css": "text/css", "/static/dashboard.js": "text/javascript"}
 DEFAULTS = {"city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}
 SECURITY_HEADERS = (
-    ("Content-Security-Policy", "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"),
+    ("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"),
     ("X-Frame-Options", "DENY"),
     ("X-Content-Type-Options", "nosniff"),
     ("Strict-Transport-Security", "max-age=31536000"),
@@ -97,18 +97,25 @@ def analyze_form(fields, files, weather, predict, detector, select):
         return summarize(generate_output(expected, "soiling"), tariff=tariff, cleaning_cost=cost), True
     if not files.get("photo") and not files.get("csv"):
         raise ValueError("Upload a panel photo or inverter CSV to analyze your system.")
-    if files.get("photo") and predict is None:
-        raise ValueError("Photo analysis needs the classifier checkpoint from Colab.")
     prediction = None
+    detection = None
     if files.get("photo"):
         photo = BytesIO(files["photo"])
         quality = check_photo_quality(photo)
         if not quality.acceptable:
             raise ValueError(f"Photo quality: {quality.message}")
         photo.seek(0)
+        if detector is not None:
+            detection = detector.detect(photo)
+            if detection.panel is None:
+                raise ValueError(
+                    "We could not find a solar panel in this image. Upload a clear close-up of one panel."
+                )
+        if predict is None:
+            raise ValueError("Photo analysis needs the classifier checkpoint from Colab.")
+        photo.seek(0)
         prediction = predict(photo)
     if not files.get("csv"):
-        detection = detector.detect(BytesIO(files["photo"])) if files.get("photo") and detector is not None else None
         return summarize([], tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select, detection=detection), False
     if weather is None:
         raise ValueError("Configure NASA POWER before analyzing inverter readings.")
@@ -116,7 +123,6 @@ def analyze_form(fields, files, weather, predict, detector, select):
     if min(actual).year < MIN_WEATHER_YEAR:
         raise ValueError("Hourly weather is available for dates from 2001 onward.")
     hours = weather(profile.latitude, profile.longitude, min(actual) - timedelta(days=1), max(actual))
-    detection = detector.detect(BytesIO(files["photo"])) if files.get("photo") and detector is not None else None
     return analyze_output(actual, profile, hours, tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select, detection=detection), False
 
 

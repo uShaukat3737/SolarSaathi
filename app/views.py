@@ -1,5 +1,6 @@
-from html import escape
 from base64 import b64encode
+from collections import Counter
+from html import escape
 
 from app.analysis import Analysis
 
@@ -58,8 +59,12 @@ def _photo_output_explanation(analysis: Analysis) -> str:
     detection = analysis.detection
     defects = detection.defects if detection else ()
     if defects:
-        issue_names = [_defect_name(item.class_name) for item in defects]
-        observation = f"The detector marked possible {', '.join(escape(name) for name in issue_names)}."
+        issue_counts = Counter(_defect_name(item.class_name) for item in defects)
+        issue_names = list(issue_counts)
+        observation = "The detector marked " + ", ".join(
+            f"possible {escape(name)} ({count} {'box' if count == 1 else 'boxes'})"
+            for name, count in issue_counts.items()
+        ) + "."
         if detection.affected_area_pct is not None:
             observation += (
                 f" Their bounding boxes cover approximately {detection.affected_area_pct:.1f}% "

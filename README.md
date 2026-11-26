@@ -25,7 +25,7 @@ The leakage-reduced check uses `vision.grouped_split` to cluster visually simila
 
 When `checkpoints/yolo_best.pt` and Ultralytics are available, photo reports show the detected panel and possible defects in a labeled image overlay, plus an approximate bounding-box area. The report explains that this image area is not an estimate of lost electricity. If inverter readings are also available, it describes the observed output pattern and PKR estimate separately, and whether the photo finding could be relevant; it does not claim the photo proves the cause. Detection is optional; classifier reports still work without the detector.
 
-Uploaded photos must be at least 224 x 224 pixels and pass a Laplacian blur check. The web and CLI reports also generate a Grad-CAM overlay for the selected classifier checkpoint when image inference succeeds. The overlay indicates areas that influenced the model and is not a diagnostic explanation.
+Uploaded photos must be at least 224 x 224 pixels and pass blur and image-structure checks. Noise-like images are rejected before classifier or detector inference; when YOLO is available, it must also find a panel before the classifier runs. The web and CLI reports generate a Grad-CAM overlay when image inference succeeds. The overlay indicates areas that influenced the classifier and is not a diagnosis.
 
 Run the synthetic output-gap evaluation with `python -m eval.output_gap_eval`; results are written to `eval/results/output_gap_eval.json`.
 

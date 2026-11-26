@@ -83,3 +83,8 @@
 - Done — Added a labeled panel/defect-box image overlay and a plain-language explanation that reports inverter-based PKR loss separately from approximate photo-box area. The report relates visible defects to output patterns cautiously and does not infer causation. All 49 tests pass; the synthetic 20% bird-dropping example was visually checked at 320, 390, and 1366 px with no page overflow.
 - Blocked — Detector box coverage remains approximate and can include unaffected pixels; no new model training or accuracy claims were made.
 - Next — Resume the remaining Week 2 write-up, demo recording, and external validation work.
+
+## 2026-11-26 (noise rejection and real-photo run)
+- Done — Added a noise-like image-structure check before either photo model, plus YOLO panel verification before classifier inference. Uploaded a real held-out bird-droppings panel photo in the app: the classifier predicted Bird droppings; YOLO found a panel and returned six possible-cracking boxes (4.32% combined box area). A noise-only upload displayed a clear re-upload message and did not invoke either model. The real photo, detector overlay, and Grad-CAM loaded in the browser; all 52 tests pass.
+- Blocked — The possible-cracking boxes on this bird-droppings example appear to be detector false positives. This single qualitative run is not an accuracy estimate.
+- Next — Investigate detector class confusion and continue the Week 2 write-up/demo and remaining external validation.

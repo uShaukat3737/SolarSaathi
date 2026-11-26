@@ -133,3 +133,7 @@ EfficientNetV2-S was retrained with the corrected protocol on this split. Best v
 ## Run 13 — detector overlay and loss explanation, 2026-11-26
 
 Added a bounded labeled JPEG preview of the detected panel and possible-defect boxes, human-readable detector labels, and a report explanation that separates image-space box area from inverter/weather/tariff-based PKR loss. The explanation only describes a defect as a possible contributor when the observed output pattern is consistent; it does not claim causation. No model, dataset, checkpoint, or evaluation metric changed. The 49-test suite passes, and the synthetic 20% example was checked in a browser at 320, 390, and 1366 px.
+
+## Run 14 — noise gate and real-photo app check, 2026-11-26
+
+The app's image-structure gate rejected a generated gray-noise image before classifier or detector callbacks. A real held-out photo (`data/processed/test/Bird droppings/Bird (137).JPG`) passed quality checks and was uploaded through the local app. EfficientNetV2-S predicted **Bird droppings** (99.99% confidence); YOLO found one panel and six possible `cracked` boxes (4.32% combined box-area estimate). The boxes appear inconsistent with the visible bird deposits, so this is a qualitative false-positive example, not an aggregate detector score or model-selection result. The browser loaded both the annotated photo and Grad-CAM after the CSP was updated to allow app-generated `data:` images. No training or dataset changes were made.
