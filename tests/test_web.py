@@ -140,6 +140,15 @@ class WebTest(unittest.TestCase):
         self.assertIn("possible gradual soiling", html.lower())
         self.assertIn("cannot confirm", html.lower())
         self.assertIn("does not mean", html.lower())
+        visuals_start = html.index('<details class="photo-visuals">')
+        visuals_end = html.index("</details>", visuals_start)
+        visuals = html[visuals_start:visuals_end]
+        self.assertIn("<summary>Photo visualizations</summary>", visuals)
+        self.assertNotIn("<details class=\"photo-visuals\" open>", visuals)
+        self.assertIn("data:image/jpeg;base64,", visuals)
+        self.assertIn("data:image/png;base64,", visuals)
+        self.assertNotIn("data:image/jpeg;base64,", html[:visuals_start])
+        self.assertNotIn("data:image/png;base64,", html[:visuals_start])
 
     def test_disagreeing_photo_models_hide_detector_boxes(self):
         from app.analysis import summarize
