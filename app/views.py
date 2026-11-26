@@ -85,7 +85,7 @@ def _photo_output_explanation(analysis: Analysis) -> str:
             f"possible {escape(name)} ({count} {'box' if count == 1 else 'boxes'})"
             for name, count in issue_counts.items()
         ) + "."
-        if detection.affected_area_pct is not None:
+        if detection.affected_area_pct is not None and not disagreement:
             observation += (
                 f" Their bounding boxes cover approximately {detection.affected_area_pct:.1f}% "
                 "of the panel area (estimated against the detected panel box)."
@@ -106,8 +106,8 @@ def _photo_output_explanation(analysis: Analysis) -> str:
         )
         observation = (
             f"The photo classifier suggests possible {escape(label.lower())}, but the detector marked "
-            f"possible {mismatch_names}. The models disagree, so those detector boxes are unverified "
-            "and may be false positives."
+            f"possible {mismatch_names}. The models disagree, so the location could not be reliably "
+            "marked and no defect boxes are shown."
         )
         issue_names = [label.lower()]
 
@@ -164,10 +164,12 @@ def _photo_output_explanation(analysis: Analysis) -> str:
             "That output pattern may have another cause; this check cannot confirm the photo finding caused it."
         )
 
-    return (
-        f'<p class="photo-output-explanation">{observation} {relationship} '
-        "Box coverage is an image-area estimate; it does not mean the same percentage of electricity was lost.</p>"
+    coverage_note = (
+        " Box coverage is an image-area estimate; it does not mean the same percentage of electricity was lost."
+        if defects and not disagreement
+        else ""
     )
+    return f'<p class="photo-output-explanation">{observation} {relationship}{coverage_note}</p>'
 
 
 def result_sections(analysis: Analysis, *, sample: bool) -> str:
@@ -189,22 +191,20 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         defects = analysis.detection.defects
         if panel is None and not defects:
             detection = '<p class="notice">No panel or visible defect boxes were detected.</p>'
+        elif disagreement := _detector_disagreement(analysis):
+            label, mismatched = disagreement
+            mismatch_names = ", ".join(
+                escape(_defect_name(name)) for name in mismatched
+            )
+            detection = (
+                '<p class="notice detector-summary">Location not shown: the photo classifier suggests '
+                f'{escape(label.lower())}, but the detector marked possible {mismatch_names}. '
+                "The models disagree, so no defect boxes are shown.</p>"
+            )
         else:
             defect_text = ", ".join(
                 f"Possible {escape(_defect_name(item.class_name))} ({item.confidence:.1%})" for item in defects
             ) or "No defects"
-            disagreement = _detector_disagreement(analysis)
-            disagreement_notice = ""
-            if disagreement:
-                label, mismatched = disagreement
-                mismatch_names = ", ".join(
-                    escape(_defect_name(name)) for name in mismatched
-                )
-                disagreement_notice = (
-                    '<p class="notice detector-warning">Photo classifier suggests '
-                    f'{escape(label.lower())}, but the detector marked possible {mismatch_names}. '
-                    "The models disagree; these boxes are unverified and may be false positives.</p>"
-                )
             area = (
                 f" Bounding-box area: approximately {analysis.detection.affected_area_pct:.1f}% of the panel."
                 if analysis.detection.affected_area_pct is not None
@@ -222,7 +222,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
                 )
             detection = (
                 f'<p class="notice detector-summary">Detector: {len(defects)} possible defect(s): '
-                f'{defect_text}.{area}</p>{disagreement_notice}{overlay}'
+                f'{defect_text}.{area}</p>{overlay}'
             )
     loss = ""
     if analysis.loss.months:
