@@ -38,7 +38,13 @@ class WebTest(unittest.TestCase):
         body = b"".join(parts)
         environment = {}
         setup_testing_defaults(environment)
-        environment.update(REQUEST_METHOD="POST", CONTENT_TYPE="multipart/form-data; boundary=fixture", CONTENT_LENGTH=str(len(body)))
+        environment.update(
+            REQUEST_METHOD="POST",
+            CONTENT_TYPE="multipart/form-data; boundary=fixture",
+            CONTENT_LENGTH=str(len(body)),
+            HTTP_HOST="127.0.0.1:8765",
+            HTTP_ORIGIN="https://localhost:8765",
+        )
         environment["wsgi.input"] = BytesIO(body)
         status = []
 
@@ -52,6 +58,35 @@ class WebTest(unittest.TestCase):
         self.assertIn("86.0%", response)
         self.assertIn("&lt;script&gt;", response)
         self.assertNotIn("<script>", response)
+
+    def test_rejects_non_local_or_insecure_upload_origins(self):
+        from app.web import create_app
+
+        payload = b'--fixture\r\nContent-Disposition: form-data; name="mode"\r\n\r\nsample\r\n--fixture--\r\n'
+        for origin in (
+            "https://attacker.example:8765",
+            "https://localhost:8443",
+            "http://localhost:8765",
+        ):
+            with self.subTest(origin=origin):
+                environment = {}
+                setup_testing_defaults(environment)
+                environment.update(
+                    REQUEST_METHOD="POST",
+                    CONTENT_TYPE="multipart/form-data; boundary=fixture",
+                    CONTENT_LENGTH=str(len(payload)),
+                    HTTP_HOST="127.0.0.1:8765",
+                    HTTP_ORIGIN=origin,
+                )
+                environment["wsgi.input"] = BytesIO(payload)
+                status = []
+
+                response = b"".join(
+                    create_app()(environment, lambda code, headers: status.append(code))
+                ).decode()
+
+                self.assertEqual(status[0], "400 Bad Request")
+                self.assertIn("Open the app directly before submitting a file.", response)
 
     def test_rejects_noise_before_calling_classifier_or_detector(self):
         from app.web import analyze_form
