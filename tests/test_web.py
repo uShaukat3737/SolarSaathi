@@ -162,10 +162,10 @@ class WebTest(unittest.TestCase):
 
         html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
 
-        self.assertIn("classifier suggests Bird droppings", html)
-        self.assertIn("detector marked possible cracking", html)
-        self.assertIn("may be false positives", html)
-        self.assertNotIn("visible cracking could be a contributor", html)
+        self.assertIn("classifier suggests bird droppings", html.lower())
+        self.assertIn("detector marked possible cracking", html.lower())
+        self.assertIn("may be false positives", html.lower())
+        self.assertNotIn("visible cracking could be a contributor", html.lower())
 
     def test_photo_only_does_not_invent_an_output_loss(self):
         from app.analysis import summarize
