@@ -44,12 +44,13 @@ Phone photos cannot see electrical faults (hotspots, diodes, microcracks). The *
 | Colab | Notebook with Drive checkpoints, GitHub/ZIP checkout, emergency export/restore | ✓ |
 | Detection | YOLOv8m trained/evaluated and wired into the app: held-out test mAP@50 0.954 / mAP@50-95 0.822 (no `bird_drop` in test split) | ✓ |
 | Local setup | RTX 3080 `.venv`, restartable logged runner `vision.run_stages`, fsynced checkpoints, Colab artifacts in `runs/week-1/` and `checkpoints/` | ✓ |
-| Photo UX | Mobile-responsive dashboard, 224 px/blur photo checks, and classifier Grad-CAM overlays | ✓ |
+| Photo UX | Mobile-responsive dashboard, 224 px/blur photo checks, Grad-CAM overlays, and browser-verified layouts at phone/laptop widths | ✓ |
+| Retrieval relevance | 10 scenarios reviewed: 7 fully relevant, 3 partial, none unsafe | ✓ |
 | Supplementary domain-shift stress test | Roboflow CC BY 4.0 rooftop-array bird-drop recall: 1/20 (5%), descriptive only because source photos appear to share an installation | ✓ |
 
 ## Remaining Work
 
 - Reviewed pixel masks (SAM drafts + manual review) — only if precise coverage is needed.
-- Plan items not started: Urdu, strict four-class domain-shift evaluation on single-panel close-up RGB photos (no suitable licensed set found), India generation-data eval (dataset not downloaded), 10-case retrieval relevance audit, manual phone/laptop browser check, write-up and demo recording.
+- Plan items not started: Urdu, strict four-class domain-shift evaluation on single-panel close-up RGB photos (no suitable licensed set found), India generation-data eval (dataset not downloaded), write-up and demo recording.
 - **Week 1 external follow-up** — hosted-LLM live check requires provider credentials; customer interviews require respondents. The local fallback is documented in `docs/customer-validation-questionnaire.md` and the local end-to-end path is covered by `tests/test_week1_e2e.py`.
 - **Classifier below the 0.85 macro-F1 target** — the visual-grouped leakage check gives EfficientNetV2-S held-out macro F1 0.807 and physical-damage recall 0.667. The source has no panel IDs, so this is a documented visual-group proxy; report both the original and grouped estimates.

@@ -94,6 +94,12 @@ Added a reproducible licensed-manifest evaluator. It verifies 4-class labels, Cr
 
 The v5 export was checked against the COCO labels and CC BY 4.0 metadata: 219 images, 1,818 annotations, 216 annotated positives, and 3 images without annotations. COCO category IDs 0 and 1 are both named `birddrop`; only ID 1 is used by annotations. Full-export pHash screening against all 1,574 classifier raw images found no matches at threshold 4 (nearest distance 12). The 20 unrotated filename source images were evaluated with the production EfficientNetV2-S checkpoint; 196 rotated variants and 3 unannotated images were excluded, with no remaining pHash duplicates. The classifier predicted **1/20** positives as bird droppings (**5% positive-class recall**); 19/20 were classified as Clean. Visual review suggests the retained photos share one rooftop installation, so the 20 files are not treated as independent samples and the result is not report-ready. It is a positive-only array stress test, not four-class macro F1 and not representative of the app's close-up input.
 
+## Run 12 — retrieval relevance and responsive browser check, 2026-11-26
+
+The `retrieve()` output was reviewed for 10 combinations of photo label, output pattern, and outage status. Seven cases were fully relevant and three partially relevant; none returned wholly irrelevant or unsafe guidance. Partial matches were: cleaning instructions were conditional when the photo looked clean, two monitoring passages were generic when the output data were insufficient, and bird-specific recurrence guidance was omitted in the outage-dominated bird-deposit case. The exact inputs and returned passage IDs are recorded in `eval/results/retrieval_relevance_audit.json`. This was a single-reviewer qualitative check, not a user study.
+
+The sample app and sample report were visually inspected in a browser at 320 px, 390 px, and 1366 px widths. No page-level horizontal overflow remained; the output table scrolls within its container on narrow viewports. The inspection exposed and fixed a CSS grid min-width issue in the results section; the regression assertion in `tests/test_web.py` failed before the fix and passes after it. These were emulated browser sizes, not physical-device tests.
+
 ## Run 3 — initial local classifier benchmark, 2026-11-24 (diagnostic only)
 
 Same deduplicated split, robust augmentation, 12 epochs, CUDA server. Model selection remains based on validation macro F1 and physical-damage recall.

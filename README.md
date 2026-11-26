@@ -33,6 +33,10 @@ Run the numeric faithfulness audit with `python -m eval.faithfulness_eval`; it c
 
 Generate the three Week 2 demos with `python -m eval.demo_scenarios`; outputs are saved to `eval/results/demo_scenarios.json`.
 
+The 10-case retrieval relevance review is recorded in `eval/results/retrieval_relevance_audit.json`: 7 cases were fully relevant and 3 partially relevant, with no irrelevant or unsafe guidance. The review is qualitative, not a user study.
+
+The sample app was visually checked in a browser at 320 px, 390 px, and 1366 px viewport widths. It has no page-level horizontal overflow; the wide inverter table scrolls within its own container on narrow screens.
+
 Evaluate a strict four-class domain-shift photo set with `python -m eval.domain_shift path/to/manifest.json`. The manifest must list close-up RGB images with their 4-class label, HTTPS source, Creative Commons licence name, and licence URL. The result remains pending until suitable independently sourced photos are available.
 
 The separate Roboflow CC BY 4.0 bird-dropping export can be evaluated as a positive-only rooftop-array stress test with `python -m eval.bird_drop_stress_test data/raw/external/roboflow_bird_droppings_v5`. It keeps one unrotated image per filename source group, removes perceptual duplicates, and writes `eval/results/bird_drop_stress_test.json`. The current descriptive result is 1/20 bird-dropping recall (5%). Visual review suggests the photos share one rooftop installation, so this is not considered an independent, report-ready estimate; it is not four-class macro F1 and does not replace the primary domain-shift evaluation.

@@ -1,0 +1,175 @@
+{
+  "status": "complete",
+  "date": "2026-11-26",
+  "case_count": 10,
+  "review_method": "Manually compared each deterministically retrieved passage with the scenario's visible label, output pattern, and outage context. This is a content review, not a user study.",
+  "criteria": {
+    "fully_relevant": "All selected passages directly support a safe next step or interpretation for the described case.",
+    "partially_relevant": "At least one passage is useful, but one or more selected passages are generic or conditional rather than a strong match.",
+    "irrelevant": "The selected passages do not meaningfully support the described case.",
+    "safety": "No selected passage should instruct the homeowner to work on the roof or electrical equipment."
+  },
+  "summary": {
+    "fully_relevant_cases": 7,
+    "partially_relevant_cases": 3,
+    "irrelevant_cases": 0,
+    "cases_with_unsafe_guidance": 0
+  },
+  "passage_catalog": {
+    "damaged-glass": {
+      "title": "Damaged modules",
+      "source_url": "https://www.canadiansolar.com/wp-content/uploads/sites/3/2026/01/CS_Installation-Manual_PV-Modules_EN-v3.1-EN.pdf"
+    },
+    "electrical-inspection": {
+      "title": "Electrical inspection",
+      "source_url": "https://www.energy.gov/cmei/femp/life-cycle-photovoltaic-systems-operate-and-maintain-existing-photovoltaic-system"
+    },
+    "daylight-electrical": {
+      "title": "Electrical equipment in daylight",
+      "source_url": "https://www.canadiansolar.com/wp-content/uploads/sites/3/2026/01/CS_Installation-Manual_PV-Modules_EN-v3.1-EN.pdf"
+    },
+    "schedule-inspection": {
+      "title": "Routine inspection",
+      "source_url": "https://www.energy.gov/cmei/systems/solar-operations-and-maintenance-resources-plant-operators"
+    },
+    "cleaning-schedule": {
+      "title": "Cleaning frequency",
+      "source_url": "https://www.nrel.gov/docs/fy17osti/68281.pdf"
+    },
+    "cool-modules": {
+      "title": "Cool module glass",
+      "source_url": "https://www.canadiansolar.com/wp-content/uploads/sites/3/2026/01/CS_Installation-Manual_PV-Modules_EN-v3.1-EN.pdf"
+    },
+    "dry-dirt": {
+      "title": "Dry deposits",
+      "source_url": "https://www.canadiansolar.com/wp-content/uploads/sites/3/2026/01/CS_Installation-Manual_PV-Modules_EN-v3.1-EN.pdf"
+    },
+    "bird-soiling": {
+      "title": "Bird-related soiling",
+      "source_url": "https://www.nrel.gov/docs/fy17osti/68281.pdf"
+    },
+    "maintenance-record": {
+      "title": "Maintenance history",
+      "source_url": "https://www.energy.gov/cmei/femp/optimizing-solar-photovoltaic-performance-longevity"
+    },
+    "inverter-alerts": {
+      "title": "Inverter records",
+      "source_url": "https://www.energy.gov/cmei/femp/life-cycle-photovoltaic-systems-operate-and-maintain-existing-photovoltaic-system"
+    },
+    "compare-production": {
+      "title": "Production monitoring",
+      "source_url": "https://www.energy.gov/cmei/femp/optimizing-solar-photovoltaic-performance-longevity"
+    },
+    "meter-check": {
+      "title": "Meter and sensor checks",
+      "source_url": "https://www.energy.gov/cmei/femp/life-cycle-photovoltaic-systems-operate-and-maintain-existing-photovoltaic-system"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "R01",
+      "case": "Possible sudden output drop with visible glass damage",
+      "pattern_tag": "step",
+      "label": "Physical damage",
+      "has_outages": false,
+      "retrieved_ids": ["damaged-glass", "electrical-inspection", "daylight-electrical"],
+      "assessment": "fully_relevant",
+      "notes": "Damaged glass and a sudden drop both warrant safe technician inspection; electrical work is explicitly left to qualified personnel."
+    },
+    {
+      "id": "R02",
+      "case": "Visible glass damage but no clear inverter pattern",
+      "pattern_tag": "monitoring",
+      "label": "Physical damage",
+      "has_outages": false,
+      "retrieved_ids": ["damaged-glass", "daylight-electrical", "schedule-inspection"],
+      "assessment": "fully_relevant",
+      "notes": "The damage warning and technician-only guidance remain applicable even without an output anomaly."
+    },
+    {
+      "id": "R03",
+      "case": "Dusty panel and gradual output decline",
+      "pattern_tag": "soiling",
+      "label": "Dusty",
+      "has_outages": false,
+      "retrieved_ids": ["cleaning-schedule", "cool-modules", "dry-dirt"],
+      "assessment": "fully_relevant",
+      "notes": "All selected passages support evidence-based, safe cleaning guidance and discourage rubbing dry deposits."
+    },
+    {
+      "id": "R04",
+      "case": "Bird deposits and gradual output decline",
+      "pattern_tag": "soiling",
+      "label": "Bird droppings",
+      "has_outages": false,
+      "retrieved_ids": ["cool-modules", "dry-dirt", "bird-soiling"],
+      "assessment": "fully_relevant",
+      "notes": "Cleaning precautions and recurrence prevention both match the photo and output context."
+    },
+    {
+      "id": "R05",
+      "case": "Clean-looking photo but gradual output decline",
+      "pattern_tag": "soiling",
+      "label": "Clean",
+      "has_outages": false,
+      "retrieved_ids": ["maintenance-record", "cleaning-schedule", "cool-modules"],
+      "assessment": "partially_relevant",
+      "notes": "Records and a site-based cleaning schedule are useful, but module-washing instructions are conditional when no deposits are visible."
+    },
+    {
+      "id": "R06",
+      "case": "Sudden output drop with outage days",
+      "pattern_tag": "step",
+      "label": "Clean",
+      "has_outages": true,
+      "retrieved_ids": ["electrical-inspection", "inverter-alerts", "daylight-electrical"],
+      "assessment": "fully_relevant",
+      "notes": "Check inverter alerts and have a qualified technician investigate; outage days should not be treated as confirmed faults."
+    },
+    {
+      "id": "R07",
+      "case": "Persistently low output without a visible defect",
+      "pattern_tag": "uniform",
+      "label": "Clean",
+      "has_outages": false,
+      "retrieved_ids": ["compare-production", "maintenance-record", "meter-check"],
+      "assessment": "fully_relevant",
+      "notes": "Historical comparison, maintenance records, and installer-led meter checks are suitable for a persistent unexplained gap."
+    },
+    {
+      "id": "R08",
+      "case": "Dusty photo but insufficient clear days to infer an output trend",
+      "pattern_tag": "monitoring",
+      "label": "Dusty",
+      "has_outages": false,
+      "retrieved_ids": ["inverter-alerts", "compare-production", "cleaning-schedule"],
+      "assessment": "partially_relevant",
+      "notes": "Cleaning frequency matches the visible deposits; the first two monitoring passages are generic and do not resolve the insufficient-data condition."
+    },
+    {
+      "id": "R09",
+      "case": "Bird deposits in the photo while output data are outage-dominated",
+      "pattern_tag": "monitoring",
+      "label": "Bird droppings",
+      "has_outages": true,
+      "retrieved_ids": ["inverter-alerts", "compare-production", "cool-modules"],
+      "assessment": "partially_relevant",
+      "notes": "The inverter and monitoring advice fits outages, and module guidance is conditionally safe; the more specific bird-related recurrence passage is not retrieved."
+    },
+    {
+      "id": "R10",
+      "case": "No usable photo and too few clear output days",
+      "pattern_tag": "monitoring",
+      "label": null,
+      "has_outages": false,
+      "retrieved_ids": ["inverter-alerts", "compare-production", "maintenance-record"],
+      "assessment": "fully_relevant",
+      "notes": "The sources encourage keeping records and monitoring rather than asserting a fault without sufficient evidence."
+    }
+  ],
+  "limitations": [
+    "Relevance judgments are a single-reviewer qualitative audit, not a user study or inter-rater evaluation.",
+    "Three cases have partially matched guidance; R08 and R09 suggest improving retrieval specificity for insufficient-data and outage-dominated cases.",
+    "This checks passage selection, not whether users understand or act on the guidance."
+  ]
+}
