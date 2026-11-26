@@ -40,7 +40,9 @@ class HostedGuidance:
             "temperature": 0,
         }
         request = Request(self.endpoint, data=json.dumps(payload).encode(), headers={
-            "Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "SolarSaathi/1.0",
         })
         data = self.fetch(request)
         if len(data) > MAX_RESPONSE_BYTES:

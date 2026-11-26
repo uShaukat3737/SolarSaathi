@@ -1,3 +1,7 @@
+- Done — Verified the local `.env` Groq configuration with `openai/gpt-oss-20b`. Fixed Groq rejecting Python's default user agent, updated the hosted client to identify itself, and changed the fallback model to the current Groq model. Restarted the HTTPS server and completed a live dusty-panel photo + July CSV submission; the browser report returned inverter output/loss results and explicitly showed hosted RAG mode. The full suite passes with 64 tests.
+- Blocked — The classifier/detector still need stronger independent close-up domain-shift evidence; the live demo verification does not change the grouped-split accuracy limitation.
+- Next — Finish the write-up and demo recording, and document detector false positives and the absence of a report-ready external four-class evaluation.
+
 - Done — Added automatic local `.env` loading with `.env.example`, Git exclusion for the real secret file, and regression coverage. Groq/NASA settings can now be configured in `.env`; the full suite passes with 64 tests.
 - Blocked — The actual Groq key is not present yet.
 - Next — Copy `.env.example` to `.env`, add the Groq key, restart the app, and verify hosted guidance mode.
