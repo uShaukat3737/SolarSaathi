@@ -70,5 +70,6 @@ class WebTest(unittest.TestCase):
         self.assertEqual(status[0][0], "200 OK")
         self.assertIn(b"@media (max-width: 42rem)", styles)
         self.assertIn(b"@media (max-width: 26rem)", styles)
+        self.assertIn(b".results > * { min-width: 0; }", styles)
         self.assertIn(b".actions button", styles)
         self.assertIn(b"width: 100%", styles)
