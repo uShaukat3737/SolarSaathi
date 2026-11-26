@@ -93,3 +93,8 @@
 - Done — Added a responsive sidebar with alerts from the latest analysis and browser-local routine check-up reminders. Browser testing verified a custom interval persists after reload, the next-due date is calculated correctly, and the sidebar works in desktop and mobile layouts. All 54 tests pass.
 - Blocked — Reminder schedules are specific to this browser and appear only when the app is opened; there is no push notification or account sync. Alerts summarize only the latest analysis.
 - Next — Continue the Week 2 write-up/demo and remaining external validation.
+
+## 2026-11-26 (collapsible photo visualizations)
+- Done — Grouped detector and Grad-CAM images under a collapsed **Photo visualizations** disclosure while keeping analysis text visible. Added regression coverage for collapsed-by-default markup and both images inside the disclosure.
+- Blocked — None for this UI change.
+- Next — Continue the Week 2 write-up/demo and remaining external validation.

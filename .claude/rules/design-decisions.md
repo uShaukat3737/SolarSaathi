@@ -122,6 +122,8 @@ Photo uploads are checked for at least 224 x 224 pixels, Laplacian blur, and loc
 
 Grad-CAM is an explanatory overlay, not a diagnosis or a localization guarantee. It uses the last convolutional feature map, is added only after successful classification, and highlights image regions influencing the model—not the full extent of dust or damage.
 
+In web reports, Grad-CAM and detector images are grouped under a collapsed native disclosure named **Photo visualizations**. Classification, detector, and production text stays visible without expanding the images.
+
 ---
 
 ## Detector overlay and output-loss relationship

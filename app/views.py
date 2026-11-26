@@ -191,6 +191,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
             "It does not show the full extent of dust or damage.</figcaption></figure>"
         )
     detection = ""
+    overlay = ""
     if analysis.detection is not None:
         panel = analysis.detection.panel
         defects = analysis.detection.defects
@@ -215,7 +216,6 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
                 if analysis.detection.affected_area_pct is not None
                 else " Area estimate unavailable because no panel box was detected."
             )
-            overlay = ""
             if analysis.detection.overlay_jpeg:
                 encoded = b64encode(analysis.detection.overlay_jpeg).decode("ascii")
                 overlay = (
@@ -227,7 +227,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
                 )
             detection = (
                 f'<p class="notice detector-summary">Detector: {len(defects)} possible defect(s): '
-                f'{defect_text}.{area}</p>{overlay}'
+                f'{defect_text}.{area}</p>'
             )
     loss = ""
     if analysis.loss.months:
@@ -249,14 +249,18 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         if analysis.loss.months else ""
     )
     photo_output = _photo_output_explanation(analysis)
+    photo_visualizations = (
+        f'<details class="photo-visuals"><summary>Photo visualizations</summary>{overlay}{gradcam}</details>'
+        if overlay or gradcam
+        else ""
+    )
     return f"""
     <section id="results" class="results" aria-label="Analysis results">
       <section class="card report" aria-labelledby="report-title">
         <h2 id="report-title">Maintenance report</h2>
         {sample_note}{missing}{outages}{pattern}
         <div class="metrics">{photo}{loss}</div>
-        {loss_basis}{detection}{photo_output}
-        {gradcam}
+        {loss_basis}{detection}{photo_output}{photo_visualizations}
         <p class="recommendation">{escape(report.recommendation)}</p>
         <h3>Maintenance sources</h3><ul class="sources">{source_list}</ul>
       </section>
