@@ -7,10 +7,12 @@ import ssl
 from wsgiref.simple_server import make_server
 
 from app.web import DEFAULTS, MAX_FORM_BYTES, analyze_form, create_app
+from app.config import load_local_env
 from genai.hosted import HostedGuidance
 from pvmodel.nasa_power import NasaPowerClient
 
 LOGGER = logging.getLogger(__name__)
+load_local_env()
 LOOPBACK = "127.0.0.1"
 DEFAULT_CHECKPOINT = Path("checkpoints/classifier.pt")
 DEFAULT_WEATHER_CACHE = Path("data/cache/nasa")

@@ -1,3 +1,7 @@
+- Done — Added automatic local `.env` loading with `.env.example`, Git exclusion for the real secret file, and regression coverage. Groq/NASA settings can now be configured in `.env`; the full suite passes with 64 tests.
+- Blocked — The actual Groq key is not present yet.
+- Next — Copy `.env.example` to `.env`, add the Groq key, restart the app, and verify hosted guidance mode.
+
 - Done — Made the RAG layer visible in the browser report: it now states the number of approved passages retrieved from `genai/kb.py`, the guidance mode, and keeps source links visible. Added Groq defaults for `llama-3.3-70b-versatile`; setting `SOLARSAATHI_LLM_API_KEY` activates hosted source selection. All 63 tests pass.
 - Blocked — The Groq key has not been configured in this environment, and the key must remain outside Git. Urdu narrative output is not enabled yet; the current report remains English and deterministic.
 - Next — Set the Groq key on the server, restart SolarSaathi, and verify the report changes from local guidance mode to hosted guidance mode.
