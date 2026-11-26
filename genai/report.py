@@ -55,12 +55,13 @@ def build_report(
     *,
     label: str | None = None,
     confidence: float | None = None,
+    detector_has_defects: bool = False,
     select: Callable[[dict], list[str]] | None = None,
 ) -> MaintenanceReport:
     pattern, tag = PATTERNS[assessment.pattern]
     guidance = retrieve(tag, label, bool(assessment.outage_days))
     no_output_issue = assessment.pattern in {"no_pattern", "insufficient_data"} and loss.total_pkr == 0
-    if label == "Clean" and no_output_issue:
+    if label == "Clean" and not detector_has_defects and no_output_issue:
         action = "all_clear"
     else:
         action = "call_technician" if label == "Physical damage" else loss.action

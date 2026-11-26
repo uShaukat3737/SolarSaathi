@@ -39,7 +39,7 @@ Training happens only in Colab (`notebooks/train_classifier.ipynb`), writing to 
 | **pvmodel/synthetic.py** | Planted cases: soiling, step, uniform, outage, healthy |
 | **pvmodel/loss.py** | Monthly PKR loss = (E − A) × tariff; cleaning break-even |
 | **genai/kb.py** | Curated passages from Canadian Solar, DOE, NREL with source URLs |
-| **genai/report.py** | Retrieves ≤ 3 passages by label/pattern, builds `MaintenanceReport`, and gives a Clean photo an all-clear only when no output issue or loss is present |
+| **genai/report.py** | Retrieves ≤ 3 passages by label/pattern, builds `MaintenanceReport`, and gives a Clean photo an all-clear only when there are no detector defects, output issue, or calculated loss |
 | **genai/hosted.py** | Optional chat-completions client (`SOLARSAATHI_LLM_URL/MODEL/API_KEY`), no redirects, response size cap |
 | **app/web.py, app/views.py, app/static/** | Stdlib WSGI app: profile form, photo + CSV upload, panel verification before classification, classifier-led defect localization, collapsed photo-visualization disclosure, alert/reminder sidebar (browser-local schedule), sample run, chart, security headers, escaped output |
 | **app/__main__.py** | `serve` and `report` subcommands |

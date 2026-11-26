@@ -42,7 +42,14 @@ def summarize(
     assessment = assess_pattern(days)
     loss = calculate_loss(days, assessment, tariff=tariff, cleaning_cost=cleaning_cost)
     label, confidence = (prediction.label, prediction.confidence) if prediction else (None, None)
-    report = build_report(assessment, loss, label=label, confidence=confidence, select=select)
+    report = build_report(
+        assessment,
+        loss,
+        label=label,
+        confidence=confidence,
+        detector_has_defects=bool(detection and detection.defects),
+        select=select,
+    )
     gradcam_png = getattr(prediction, "gradcam_png", None) if prediction else None
     return Analysis(days, assessment, loss, report, missing_weather_days, detection, gradcam_png)
 
