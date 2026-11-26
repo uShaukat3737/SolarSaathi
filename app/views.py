@@ -21,6 +21,12 @@ DETECTION_LABELS = {
     "cracked": "cracking",
     "dusty": "dust/dirt",
 }
+CLASSIFIER_DETECTION_LABELS = {
+    "Bird droppings": {"bird_drop"},
+    "Clean": set(),
+    "Dusty": {"dusty"},
+    "Physical damage": {"cracked"},
+}
 
 
 def profile_inputs(fields: dict[str, str]) -> str:
@@ -55,9 +61,23 @@ def _defect_name(class_name: str) -> str:
     return DETECTION_LABELS.get(class_name, class_name.replace("_", " "))
 
 
+def _detector_disagreement(analysis: Analysis) -> tuple[str, tuple[str, ...]] | None:
+    detection = analysis.detection
+    label = analysis.report.label
+    if detection is None or label not in CLASSIFIER_DETECTION_LABELS:
+        return None
+
+    expected = CLASSIFIER_DETECTION_LABELS[label]
+    mismatched = tuple(dict.fromkeys(
+        item.class_name for item in detection.defects if item.class_name not in expected
+    ))
+    return (label, mismatched) if mismatched else None
+
+
 def _photo_output_explanation(analysis: Analysis) -> str:
     detection = analysis.detection
     defects = detection.defects if detection else ()
+    disagreement = _detector_disagreement(analysis)
     if defects:
         issue_counts = Counter(_defect_name(item.class_name) for item in defects)
         issue_names = list(issue_counts)
@@ -79,6 +99,18 @@ def _photo_output_explanation(analysis: Analysis) -> str:
     else:
         return ""
 
+    if disagreement:
+        label, mismatched = disagreement
+        mismatch_names = ", ".join(
+            escape(_defect_name(name)) for name in mismatched
+        )
+        observation = (
+            f"The photo classifier suggests possible {escape(label.lower())}, but the detector marked "
+            f"possible {mismatch_names}. The models disagree, so those detector boxes are unverified "
+            "and may be false positives."
+        )
+        issue_names = [label.lower()]
+
     if not analysis.days and analysis.missing_weather_days:
         relationship = (
             "Weather-adjusted inverter comparisons were unavailable for the uploaded dates, so this photo "
@@ -98,6 +130,17 @@ def _photo_output_explanation(analysis: Analysis) -> str:
         relationship = (
             "The inverter readings do not show a clear output pattern, so there is not enough evidence to "
             "link this photo finding to reduced generation."
+        )
+    elif disagreement:
+        loss_context = (
+            f" An estimated PKR {analysis.loss.total_pkr:,.2f} loss is reported for the uploaded dates."
+            if analysis.loss.total_pkr > 0
+            else ""
+        )
+        relationship = (
+            f"The inverter readings show {escape(analysis.report.pattern.lower())}.{loss_context} "
+            "Because the photo models disagree, these results cannot establish that the visible issue "
+            "caused the output pattern."
         )
     elif analysis.assessment.pattern == "possible_soiling":
         loss_context = (
@@ -150,6 +193,18 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
             defect_text = ", ".join(
                 f"Possible {escape(_defect_name(item.class_name))} ({item.confidence:.1%})" for item in defects
             ) or "No defects"
+            disagreement = _detector_disagreement(analysis)
+            disagreement_notice = ""
+            if disagreement:
+                label, mismatched = disagreement
+                mismatch_names = ", ".join(
+                    escape(_defect_name(name)) for name in mismatched
+                )
+                disagreement_notice = (
+                    '<p class="notice detector-warning">Photo classifier suggests '
+                    f'{escape(label.lower())}, but the detector marked possible {mismatch_names}. '
+                    "The models disagree; these boxes are unverified and may be false positives.</p>"
+                )
             area = (
                 f" Bounding-box area: approximately {analysis.detection.affected_area_pct:.1f}% of the panel."
                 if analysis.detection.affected_area_pct is not None
@@ -167,7 +222,7 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
                 )
             detection = (
                 f'<p class="notice detector-summary">Detector: {len(defects)} possible defect(s): '
-                f'{defect_text}.{area}</p>{overlay}'
+                f'{defect_text}.{area}</p>{disagreement_notice}{overlay}'
             )
     loss = ""
     if analysis.loss.months:

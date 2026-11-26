@@ -56,7 +56,7 @@ Backbone comparisons use the same 224×224 input, split, robust augmentation, cl
 
 ## YOLO detection, not segmentation
 
-The downloaded COCO exports are almost entirely bounding boxes (614 non-empty masks, none for bird droppings). Ultralytics segmentation needs polygon masks. So: detect panel + defect boxes, estimate **affected area ≈ defect box area ÷ panel box area × 100**. True pixel coverage needs SAM-drafted masks that a human reviews in Roboflow/CVAT; test-split masks stay untouched until reviewed. Bounding boxes overestimate irregular shapes (dust, droppings) — say so in the report. The app loads YOLO lazily and continues without detection when `checkpoints/yolo_best.pt` or Ultralytics is unavailable.
+The downloaded COCO exports are almost entirely bounding boxes (614 non-empty masks, none for bird droppings). Ultralytics segmentation needs polygon masks. So: detect panel + defect boxes, estimate **affected area ≈ defect box area ÷ panel box area × 100**. True pixel coverage needs SAM-drafted masks that a human reviews in Roboflow/CVAT; test-split masks stay untouched until reviewed. Bounding boxes overestimate irregular shapes (dust, droppings) — say so in the report. The photo classifier and detector are independent models; when their predicted labels conflict, the app flags the detector boxes as unverified and does not use them to attribute an output pattern. The app loads YOLO lazily and continues without detection when `checkpoints/yolo_best.pt` or Ultralytics is unavailable.
 
 ---
 
