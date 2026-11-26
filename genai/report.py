@@ -1,10 +1,12 @@
 from dataclasses import dataclass
 from decimal import Decimal
 import logging
+import re
 from typing import Callable
 
 from genai.kb import Guidance, KNOWLEDGE_BASE
 from genai.vector_store import VectorKnowledgeBase
+from genai.verify import verify_numeric_faithfulness
 from pvmodel.anomaly import Assessment
 from pvmodel.loss import LossEstimate
 
@@ -46,6 +48,7 @@ URDU_RECOMMENDATIONS = {
     "monitor": "نگرانی جاری رکھیں اور کمی برقرار رہنے پر انورٹر کی ریڈنگ دوبارہ دیکھیں۔",
     "all_clear": "پینل صاف نظر آتا ہے۔ اس تصویر کی بنیاد پر دیکھ بھال کی ضرورت نہیں ہے۔",
 }
+UNSAFE_PHRASES = ("climb the roof", "climb onto the roof", "repair live", "touch live", "work on electrical")
 
 
 @dataclass(frozen=True)
@@ -58,6 +61,14 @@ class MaintenanceReport:
     guidance: tuple[Guidance, ...]
     guidance_mode: str
     language: str
+    narrative: "ReportNarrative | None" = None
+
+
+@dataclass(frozen=True)
+class ReportNarrative:
+    summary: str
+    recommendation: str
+    safety_note: str
 
 
 def retrieve(pattern_tag: str, label: str | None, has_outages: bool) -> tuple[Guidance, ...]:
@@ -90,6 +101,8 @@ def build_report(
     detector_has_defects: bool = False,
     select: Callable[[dict], list[str]] | None = None,
     language: str = "en",
+    writer: Callable[[dict], object] | None = None,
+    vlm_observation: dict | None = None,
 ) -> MaintenanceReport:
     language = "ur" if language == "ur" else "en"
     pattern, tag = PATTERNS[assessment.pattern]
@@ -106,14 +119,64 @@ def build_report(
             recommendation = f"At the observed rate, the estimated loss could reach the cleaning cost in {loss.days_to_clean} days. Arrange professional cleaning if deposits are confirmed."
     else:
         recommendation = (URDU_RECOMMENDATIONS if language == "ur" else RECOMMENDATIONS)[action]
-    if language == "ur":
-        pattern = URDU_PATTERNS[pattern]
+    english_pattern = pattern
     guidance_mode = "local"
-    if select is not None:
+    narrative = None
+    if writer is not None:
+        context = {
+            "language": language,
+            "pattern": english_pattern,
+            "label": label,
+            "confidence": confidence,
+            "loss_pkr": str(loss.total_pkr),
+            "monthly_loss": {month: {"gap_kwh": str(item.gap_kwh), "loss_pkr": str(item.loss_pkr)} for month, item in loss.months.items()},
+            "allowed_action": action,
+            "days_to_clean": loss.days_to_clean,
+            "vlm_observation": vlm_observation or {},
+            "passages": [{"id": item.id, "title": item.title, "text": item.text} for item in guidance],
+        }
+        try:
+            candidate = writer(context)
+            source_ids = candidate.source_ids if hasattr(candidate, "source_ids") else candidate["source_ids"]
+            candidate_action = candidate.action if hasattr(candidate, "action") else candidate["action"]
+            summary = candidate.summary if hasattr(candidate, "summary") else candidate["summary"]
+            candidate_recommendation = candidate.recommendation if hasattr(candidate, "recommendation") else candidate["recommendation"]
+            safety_note = candidate.safety_note if hasattr(candidate, "safety_note") else candidate["safety_note"]
+            candidates = {item.id: item for item in guidance}
+            if len(source_ids) not in (2, MAX_GUIDANCE) or len(set(source_ids)) != len(source_ids) or any(item not in candidates for item in source_ids):
+                raise ValueError("Hosted report source IDs did not match retrieved sources.")
+            if candidate_action != action:
+                raise ValueError("Hosted report changed the code-approved action.")
+            if not all(isinstance(item, str) and 0 < len(item) <= 800 for item in (summary, candidate_recommendation, safety_note)):
+                raise ValueError("Hosted report text was invalid.")
+            raw_allowed_numbers = [loss.total_pkr, *[item.loss_pkr for item in loss.months.values()], *[item.gap_kwh for item in loss.months.values()], confidence, confidence * 100 if confidence is not None else None, loss.days_to_clean]
+            allowed_numbers = []
+            for value in raw_allowed_numbers:
+                if value is not None:
+                    number = Decimal(str(value))
+                    allowed_numbers.extend((number, number.quantize(Decimal("1")), number.quantize(Decimal("0.1")), number.quantize(Decimal("0.01"))))
+            verify_numeric_faithfulness({"recommendation": summary}, allowed_numbers)
+            verify_numeric_faithfulness({"recommendation": candidate_recommendation}, allowed_numbers)
+            combined = " ".join((summary, candidate_recommendation, safety_note)).lower()
+            actionable_text = " ".join((summary, candidate_recommendation)).lower()
+            if re.search(r"\d", combined):
+                raise ValueError("Hosted report narrative contained an unapproved numeric token.")
+            if not safety_note.strip():
+                raise ValueError("Hosted report omitted its safety note.")
+            if any(phrase in actionable_text for phrase in UNSAFE_PHRASES):
+                raise ValueError("Hosted report contained unsafe instructions.")
+            if language == "ur" and not re.search(r"[\u0600-\u06ff]", combined):
+                raise ValueError("Hosted report did not follow the Urdu language request.")
+            guidance = tuple(candidates[item] for item in source_ids)
+            narrative = ReportNarrative(summary, candidate_recommendation, safety_note)
+            guidance_mode = "hosted"
+        except (KeyError, OSError, TypeError, ValueError) as error:
+            LOGGER.warning("Using local report guidance: %s", str(error)[:160])
+    elif select is not None:
         candidates = {item.id: item for item in guidance}
         try:
             ids = select({
-                "pattern": pattern, "label": label, "confidence": confidence,
+                "pattern": english_pattern, "label": label, "confidence": confidence,
                 "loss_pkr": str(loss.total_pkr), "gap_kwh": str(sum(item.gap_kwh for item in loss.months.values())),
                 "passages": [{"id": item.id, "text": item.text} for item in guidance],
             })
@@ -122,5 +185,9 @@ def build_report(
             guidance = tuple(candidates[item] for item in ids)
             guidance_mode = "hosted"
         except (KeyError, OSError, TypeError, ValueError) as error:
-            LOGGER.warning("Using local report guidance", extra={"reason_type": type(error).__name__})
-    return MaintenanceReport(pattern, label, confidence, loss.total_pkr, recommendation, guidance, guidance_mode, language)
+            LOGGER.warning("Using local report guidance: %s", str(error)[:160])
+    if language == "ur":
+        pattern = URDU_PATTERNS[english_pattern]
+    if narrative is not None:
+        recommendation = narrative.recommendation
+    return MaintenanceReport(pattern, label, confidence, loss.total_pkr, recommendation, guidance, guidance_mode, language, narrative)

@@ -1,6 +1,6 @@
 function storeProfile(form) {
   const key = "solarsaathi.profile.v1";
-  const fields = [...form.querySelectorAll(".profile-grid input")];
+  const fields = [...form.querySelectorAll(".profile-grid input, .profile-grid select")];
   try {
     const storage = window.localStorage;
     if (!document.querySelector(".results, .error")) {

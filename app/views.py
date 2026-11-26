@@ -307,16 +307,35 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
         if analysis.history_csv_used and not analysis.demo_csv_used else ""
     )
     rag_note = (
-        f'<p class="notice rag-summary">RAG guidance: {len(report.guidance)} approved maintenance passage(s) '
-        f'selected from the local SQLite vector knowledge base ({escape(report.guidance_mode)} mode). Figures remain '
-        'calculated by the PV and loss code.</p>'
+        f'<p class="notice rag-summary" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}">{("RAG رہنمائی: " + str(len(report.guidance)) + " منظور شدہ دیکھ بھال کے اقتباسات مقامی SQLite ویکٹر نالج بیس سے منتخب کیے گئے (" + escape(report.guidance_mode) + " mode)۔ اعداد PV اور loss code نے حساب کیے ہیں۔") if urdu else ("RAG guidance: " + str(len(report.guidance)) + " approved maintenance passage(s) selected from the local SQLite vector knowledge base (" + escape(report.guidance_mode) + " mode). Figures remain calculated by the PV and loss code.")}</p>'
     )
-    pattern = f'<p class="pattern">{escape(report.pattern)}</p>' if analysis.days else ""
+    pattern = f'<p class="pattern" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}">{escape(report.pattern)}</p>' if analysis.days else ""
     loss_basis = (
         f'<p class="loss-basis" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}>{"نقصان کا تخمینہ اپ لوڈ کی گئی تاریخوں میں انورٹر کی توانائی کو موسم کے مطابق متوقع پیداوار سے موازنہ کرتا ہے، پھر اس فرق کو آپ کے ٹیرف سے PKR میں تبدیل کرتا ہے۔ یہ تصویر کے خرابی والے باکس کے رقبے سے حاصل نہیں کیا جاتا۔" if urdu else "The loss estimate compares inverter energy with weather-adjusted expected generation over the uploaded dates, then values that gap using your tariff. It is not calculated from the photo's defect-box area."}</p>'
         if analysis.loss.months else ""
     )
     photo_output = _photo_output_explanation(analysis)
+    narrative = ""
+    if report.narrative:
+        narrative = (
+            f'<section class="llm-narrative" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}>'
+            f'<strong>{"AI کی وضاحت" if urdu else "AI-written explanation"}</strong>'
+            f'<p>{escape(report.narrative.summary)}</p>'
+            f'<p class="safety-note">{escape(report.narrative.safety_note)}</p></section>'
+        )
+    vlm = ""
+    if analysis.vlm_observation:
+        observation = analysis.vlm_observation
+        observations = getattr(observation, "visible_observations", ())
+        limitations = getattr(observation, "limitations", ())
+        items = "".join(f"<li>{escape(item)}</li>" for item in observations)
+        limits = "".join(f"<li>{escape(item)}</li>" for item in limitations)
+        vlm = (
+            f'<details class="ai-evidence"><summary>{"VLM تصویر کا جائزہ" if urdu else "VLM photo cross-check"}</summary>'
+            f'<p>{"ممکنہ حالت" if urdu else "Possible condition"}: {escape(getattr(observation, "possible_condition", "uncertain"))}; '
+            f'{"ماڈل مطابقت" if urdu else "model agreement"}: {escape(getattr(observation, "agreement", "uncertain"))}.</p>'
+            f'<ul>{items}</ul><p class="safety-note">{"حدود" if urdu else "Limitations"}</p><ul>{limits}</ul></details>'
+        )
     photo_visualizations = (
         f'<details class="photo-visuals"><summary>Photo visualizations</summary>{overlay}{gradcam}</details>'
         if overlay or gradcam
@@ -324,11 +343,11 @@ def result_sections(analysis: Analysis, *, sample: bool) -> str:
     )
     return f"""
     <section id="results" class="results" aria-label="Analysis results">
-      <section class="card report" aria-labelledby="report-title">
+      <section class="card report {"urdu-report" if urdu else ""}" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}" aria-labelledby="report-title">
         <h2 id="report-title">Maintenance report</h2>
         {sample_note}{demo_csv_note}{history_csv_note}{no_inverter_note}{missing}{outages}{pattern}{rag_note}
         <div class="metrics">{photo}{loss}</div>
-        {loss_basis}{detection}{photo_output}{photo_visualizations}
+        {narrative}{vlm}{loss_basis}{detection}{photo_output}{photo_visualizations}
         <p class="recommendation" lang="{"ur" if urdu else "en"}" dir="{"rtl" if urdu else "ltr"}">{escape(report.recommendation)}</p>
         <h3>{"دیکھ بھال کے ذرائع" if urdu else "Maintenance sources"}</h3><ul class="sources">{source_list}</ul>
       </section>
@@ -403,7 +422,7 @@ def render_page(fields, analysis, *, sample: bool, error: str) -> str:
     results = result_sections(analysis, sample=sample) if analysis is not None else ""
     error_notice = f'<p class="error" role="alert">{escape(error)}</p>' if error else ""
     return f"""<!doctype html>
-<html lang="{"ur" if (analysis and analysis.report.language == "ur") else "en"}" dir="{"rtl" if (analysis and analysis.report.language == "ur") else "ltr"}">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SolarSaathi</title><link rel="stylesheet" href="/static/dashboard.css">

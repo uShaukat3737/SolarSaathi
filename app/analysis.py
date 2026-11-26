@@ -29,6 +29,7 @@ class Analysis:
     gradcam_png: bytes | None = None
     demo_csv_used: bool = False
     history_csv_used: bool = False
+    vlm_observation: object | None = None
 
 
 def summarize(
@@ -43,6 +44,8 @@ def summarize(
     demo_csv_used: bool = False,
     history_csv_used: bool = False,
     language: str = "en",
+    writer: Callable[[dict], object] | None = None,
+    vlm_observation: object | None = None,
 ) -> Analysis:
     assessment = assess_pattern(days)
     loss = calculate_loss(days, assessment, tariff=tariff, cleaning_cost=cleaning_cost)
@@ -55,11 +58,13 @@ def summarize(
         detector_has_defects=bool(detection and detection.defects),
         select=select,
         language=language,
+        writer=writer,
+        vlm_observation=vlm_observation.as_dict() if hasattr(vlm_observation, "as_dict") else vlm_observation,
     )
     gradcam_png = getattr(prediction, "gradcam_png", None) if prediction else None
     return Analysis(
         days, assessment, loss, report, missing_weather_days, detection, gradcam_png,
-        demo_csv_used, history_csv_used,
+        demo_csv_used, history_csv_used, vlm_observation,
     )
 
 
@@ -76,6 +81,8 @@ def analyze_output(
     demo_csv_used: bool = False,
     history_csv_used: bool = False,
     language: str = "en",
+    writer: Callable[[dict], object] | None = None,
+    vlm_observation: object | None = None,
 ) -> Analysis:
     weather_by_day: dict[date, dict[int, WeatherHour]] = defaultdict(dict)
     for reading in weather:
@@ -96,4 +103,5 @@ def analyze_output(
         missing_weather_days=tuple(missing), detection=detection,
         demo_csv_used=demo_csv_used, history_csv_used=history_csv_used,
         language=language,
+        writer=writer, vlm_observation=vlm_observation,
     )

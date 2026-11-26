@@ -21,7 +21,8 @@ class WebTest(unittest.TestCase):
         )
         html = render_page({"language": "ur", "city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}, analysis, sample=False, error="")
 
-        self.assertIn('<html lang="ur" dir="rtl">', html)
+        self.assertIn('<html lang="en" dir="ltr">', html)
+        self.assertIn('<section class="card report urdu-report" lang="ur" dir="rtl"', html)
         self.assertIn('name="language"', html)
         self.assertIn("نگرانی جاری رکھیں", html)
 

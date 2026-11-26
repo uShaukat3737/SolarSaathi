@@ -8,7 +8,8 @@ from wsgiref.simple_server import make_server
 
 from app.web import DEFAULTS, MAX_FORM_BYTES, analyze_form, create_app
 from app.config import load_local_env
-from genai.hosted import HostedGuidance
+from genai.hosted import HostedGuidance, HostedReportWriter
+from genai.vlm import HostedVLM
 from pvmodel.nasa_power import NasaPowerClient
 
 LOGGER = logging.getLogger(__name__)
@@ -19,6 +20,7 @@ DEFAULT_WEATHER_CACHE = Path("data/cache/nasa")
 DEFAULT_NASA_POWER_URL = "https://power.larc.nasa.gov/api/temporal/hourly/point"
 DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
+DEFAULT_VLM_MODEL = "qwen/qwen3.8-27b"
 DEFAULT_MODEL = "efficientnet_v2_s"
 MODEL_CHOICES = ("resnet18", "efficientnet_v2_s", "mobilenet_v2")
 DEFAULT_DETECTOR_CHECKPOINT = Path("checkpoints/yolo_best.pt")
@@ -30,12 +32,18 @@ def configure_sources(checkpoint: Path, model_name: str = DEFAULT_MODEL, detecto
     hosted_key = environ.get("SOLARSAATHI_LLM_API_KEY")
     hosted_url = environ.get("SOLARSAATHI_LLM_URL") or (DEFAULT_GROQ_URL if hosted_key else None)
     select = None
+    writer = None
     if hosted_url:
-        select = HostedGuidance(
+        writer = HostedReportWriter(
             hosted_url,
             environ.get("SOLARSAATHI_LLM_MODEL", DEFAULT_GROQ_MODEL),
             hosted_key or "",
         )
+    vlm_model = environ.get("SOLARSAATHI_VLM_MODEL")
+    vlm_key = environ.get("SOLARSAATHI_VLM_API_KEY") or hosted_key
+    describe = None
+    if vlm_model and vlm_key:
+        describe = HostedVLM(hosted_url or DEFAULT_GROQ_URL, vlm_model, vlm_key)
     predict = None
     if checkpoint.is_file():
         from vision.classifier import load_classifier
@@ -59,12 +67,12 @@ def configure_sources(checkpoint: Path, model_name: str = DEFAULT_MODEL, detecto
             detector = load_detector(detector_checkpoint)
         except (FileNotFoundError, ImportError, RuntimeError, OSError) as error:
             LOGGER.warning("Panel detector unavailable", extra={"reason_type": type(error).__name__})
-    return weather, predict, detector, select
+    return weather, predict, detector, select, writer, describe
 
 
 def serve(args) -> None:
-    weather, predict, detector, select = configure_sources(args.checkpoint, args.model, args.detector_checkpoint)
-    application = create_app(weather=weather, predict=predict, detector=detector, select=select)
+    weather, predict, detector, select, writer, describe = configure_sources(args.checkpoint, args.model, args.detector_checkpoint)
+    application = create_app(weather=weather, predict=predict, detector=detector, select=select, writer=writer, describe=describe)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(args.tls_cert, args.tls_key)
@@ -88,7 +96,7 @@ def print_report(args) -> None:
     files = {}
     if args.sample:
         fields["mode"] = "sample"
-        sources = (None, None, None, None)
+        sources = (None, None, None, None, None, None)
     else:
         files = {key: read_upload(path) for key, path in (("csv", args.csv), ("photo", args.photo)) if path}
         sources = configure_sources(args.checkpoint, args.model, args.detector_checkpoint)

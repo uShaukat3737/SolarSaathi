@@ -142,7 +142,7 @@ def weather_for_range(weather, latitude: float, longitude: float, start: date, e
     return hours
 
 
-def analyze_form(fields, files, weather, predict, detector, select):
+def analyze_form(fields, files, weather, predict, detector, select, writer=None, describe=None):
     try:
         profile = PVProfile(
             float(fields["capacity"]), float(fields["latitude"]), float(fields["longitude"]),
@@ -178,6 +178,7 @@ def analyze_form(fields, files, weather, predict, detector, select):
         raise ValueError("Upload a panel photo or inverter CSV to analyze your system.")
     prediction = None
     detection = None
+    vlm_observation = None
     if files.get("photo"):
         photo = BytesIO(files["photo"])
         quality = check_photo_quality(photo)
@@ -199,6 +200,12 @@ def analyze_form(fields, files, weather, predict, detector, select):
         elif detector is None:
             photo.seek(0)
             prediction = predict(photo)
+        if describe is not None:
+            try:
+                detector_labels = [item.class_name for item in detection.defects] if detection else []
+                vlm_observation = describe(files["photo"], prediction.label if prediction else None, detector_labels)
+            except (OSError, ValueError) as error:
+                LOGGER.warning("Hosted photo observation unavailable", extra={"reason_type": type(error).__name__})
     actual = dict(history)
     if files.get("csv"):
         actual.update(parse_inverter_csv(files["csv"].decode("utf-8-sig")))
@@ -207,6 +214,7 @@ def analyze_form(fields, files, weather, predict, detector, select):
             [], tariff=tariff, cleaning_cost=cost, prediction=prediction,
             select=select, detection=detection,
             language=language,
+            writer=writer, vlm_observation=vlm_observation,
         ), False
     if weather is None:
         raise ValueError("Configure NASA POWER before analyzing inverter readings.")
@@ -221,10 +229,11 @@ def analyze_form(fields, files, weather, predict, detector, select):
         prediction=prediction, select=select, detection=detection,
         demo_csv_used=demo_csv_used, history_csv_used=history_csv_used,
         language=language,
+        writer=writer, vlm_observation=vlm_observation,
     ), False
 
 
-def create_app(*, weather=None, predict=None, detector=None, select=None):
+def create_app(*, weather=None, predict=None, detector=None, select=None, writer=None, describe=None):
     def application(environ, start_response):
         path, method = environ.get("PATH_INFO", "/"), environ.get("REQUEST_METHOD", "GET")
         status, content_type = "200 OK", "text/html; charset=utf-8"
@@ -253,7 +262,7 @@ def create_app(*, weather=None, predict=None, detector=None, select=None):
                         raise ValueError("Open the app directly before submitting a file.")
                     values, files = read_form(environ)
                     fields.update(values)
-                    analysis, sample = analyze_form(fields, files, weather, predict, detector, select)
+                    analysis, sample = analyze_form(fields, files, weather, predict, detector, select, writer, describe)
                 except UnicodeError:
                     status, error = "400 Bad Request", "Save your inverter CSV as UTF-8 and upload it again."
                 except ValueError as failure:

@@ -63,3 +63,38 @@ class ReportTest(unittest.TestCase):
         self.assertIn("Possible", report.pattern)
         self.assertTrue(2 <= len(report.guidance) <= 3)
         self.assertTrue(all(item.source_url.startswith("https://") for item in report.guidance))
+
+    def test_hosted_writer_can_write_only_after_action_and_numbers_are_validated(self):
+        from genai.hosted import HostedNarrative
+        from genai.report import build_report
+
+        def writer(context):
+            ids = [item["id"] for item in context["passages"][:2]]
+            return HostedNarrative(ids, context["allowed_action"], "A cautious summary.", "Continue monitoring.", "Use a qualified technician for electrical work.")
+
+        report = build_report(
+            Assessment("no_pattern", (), 0),
+            LossEstimate({}, Decimal("0"), "monitor"),
+            label="Clean", confidence=0.99, writer=writer,
+        )
+
+        self.assertEqual(report.guidance_mode, "hosted")
+        self.assertEqual(report.narrative.summary, "A cautious summary.")
+        self.assertEqual(report.recommendation, "Continue monitoring.")
+
+    def test_hosted_writer_tampering_falls_back_to_deterministic_report(self):
+        from genai.hosted import HostedNarrative
+        from genai.report import build_report
+
+        def writer(context):
+            ids = [item["id"] for item in context["passages"][:2]]
+            return HostedNarrative(ids, "clean_now", "PKR 999999", "Climb the roof and repair it.", "Touch live wiring.")
+
+        report = build_report(
+            Assessment("possible_step_drop", (), 6),
+            LossEstimate({}, Decimal("120"), "call_technician"),
+            label="Physical damage", confidence=0.86, writer=writer,
+        )
+
+        self.assertEqual(report.guidance_mode, "local")
+        self.assertIn("qualified solar technician", report.recommendation)
