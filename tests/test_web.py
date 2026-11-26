@@ -127,12 +127,13 @@ class WebTest(unittest.TestCase):
             generate_output(expected, "soiling"),
             tariff=Decimal("35"),
             cleaning_cost=None,
-            prediction=SimpleNamespace(label="Bird droppings", confidence=0.9),
+            prediction=SimpleNamespace(label="Bird droppings", confidence=0.9, gradcam_png=b"fake-image"),
             detection=detection,
         )
 
         html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
 
+        self.assertIn("does not show the full extent of dust or damage", html)
         self.assertIn("data:image/jpeg;base64,", html)
         self.assertIn("Possible bird droppings", html)
         self.assertIn("20.0% of the panel area", html)
