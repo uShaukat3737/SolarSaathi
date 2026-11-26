@@ -238,6 +238,37 @@ class WebTest(unittest.TestCase):
         self.assertIn("do not show a clear output pattern", html)
         self.assertNotIn("could be a contributor", html)
 
+    def test_notification_sidebar_summarizes_analysis_and_offers_routine_reminders(self):
+        from app.analysis import summarize
+        from app.views import PROFILE_FIELDS, render_page
+        from pvmodel.synthetic import generate_output
+        from vision.detection import DetectionBox, DetectionSummary
+
+        start = datetime(2025, 6, 1, tzinfo=timezone.utc).date()
+        expected = {start + timedelta(days=index): 20.0 for index in range(31)}
+        analysis = summarize(
+            generate_output(expected, "soiling"),
+            tariff=Decimal("35"),
+            cleaning_cost=None,
+            prediction=SimpleNamespace(label="Dusty", confidence=0.8),
+            detection=DetectionSummary(
+                DetectionBox("panel", 0.95, 0, 0, 100, 100),
+                (DetectionBox("dusty", 0.82, 10, 10, 50, 60),),
+                16.0,
+            ),
+        )
+
+        html = render_page({name: "" for name, *_ in PROFILE_FIELDS}, analysis, sample=False, error="")
+
+        self.assertIn('<aside class="notification-sidebar"', html)
+        self.assertIn("Notifications", html)
+        self.assertIn("Possible gradual soiling", html)
+        self.assertIn("PKR", html)
+        self.assertIn('id="reminder-form"', html)
+        self.assertIn('id="reminder-interval"', html)
+        self.assertIn('id="last-checkup-date"', html)
+        self.assertIn('id="mark-checkup-done"', html)
+
     def test_browser_script_is_served_for_profile_storage_and_chart(self):
         from app.web import create_app
 
@@ -262,6 +293,8 @@ class WebTest(unittest.TestCase):
         self.assertEqual(status[0][0], "200 OK")
         self.assertIn(b"@media (max-width: 42rem)", styles)
         self.assertIn(b"@media (max-width: 26rem)", styles)
+        self.assertIn(b".dashboard-layout", styles)
+        self.assertIn(b"@media (max-width: 62rem)", styles)
         self.assertIn(b".results > * { min-width: 0; }", styles)
         self.assertIn(b".actions button", styles)
         self.assertIn(b".detection-overlay { margin-block: .75rem; margin-inline: 0; max-width: 100%; }", styles)
