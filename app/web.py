@@ -6,6 +6,7 @@ from io import BytesIO
 import logging
 from pathlib import Path
 from urllib.error import URLError
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from app.analysis import analyze_output, summarize
@@ -22,6 +23,7 @@ SAMPLE_DAYS = 30
 SAMPLE_DAILY_KWH_PER_KW = 4.5
 SAMPLE_TARIFF = Decimal("35")
 MIN_WEATHER_YEAR = 2001
+LOCAL_ORIGIN_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 STATIC_DIR = Path(__file__).with_name("static")
 ASSETS = {"/static/dashboard.css": "text/css", "/static/dashboard.js": "text/javascript"}
 DEFAULTS = {"city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}
@@ -33,6 +35,32 @@ SECURITY_HEADERS = (
     ("Referrer-Policy", "no-referrer"),
     ("Cache-Control", "no-store"),
 )
+
+
+def _is_local_https_origin(origin: str, host: str) -> bool:
+    try:
+        origin_url = urlsplit(origin)
+        request_url = urlsplit(f"//{host}")
+        origin_port = origin_url.port if origin_url.port is not None else 443
+        request_port = request_url.port if request_url.port is not None else 443
+    except ValueError:
+        return False
+    return (
+        origin_url.scheme == "https"
+        and origin_url.hostname in LOCAL_ORIGIN_HOSTS
+        and request_url.hostname in LOCAL_ORIGIN_HOSTS
+        and origin_port == request_port
+        and origin_url.username is None
+        and origin_url.password is None
+        and not origin_url.path
+        and not origin_url.query
+        and not origin_url.fragment
+        and request_url.username is None
+        and request_url.password is None
+        and not request_url.path
+        and not request_url.query
+        and not request_url.fragment
+    )
 
 
 def read_form(environ) -> tuple[dict[str, str], dict[str, bytes]]:
@@ -138,7 +166,7 @@ def create_app(*, weather=None, predict=None, detector=None, select=None):
             if method == "POST":
                 try:
                     origin = environ.get("HTTP_ORIGIN")
-                    if origin and origin != f"https://{environ.get('HTTP_HOST', '')}":
+                    if origin and not _is_local_https_origin(origin, environ.get("HTTP_HOST", "")):
                         raise ValueError("Open the app directly before submitting a file.")
                     values, files = read_form(environ)
                     fields.update(values)
