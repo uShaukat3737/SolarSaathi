@@ -1,3 +1,7 @@
+- Done — Fixed photo-only submissions so a YOLO panel-verification miss no longer hides the saved/demo inverter trend. Photo classification is skipped when the detector cannot verify a panel, while inverter analysis continues. All 62 tests pass.
+- Blocked — The weather-adjusted trend still requires the NASA POWER endpoint; start the app with `start-demo.bat` or configure `SOLARSAATHI_NASA_POWER_URL`.
+- Next — Restart the server and retry the panel-only upload; verify the demo trend is visible even if the detector reports no panel.
+
 - Done — Added browser-local inverter history. The web app initializes history from `demo/inverter_gradual_soiling.csv`, sends saved history with each submission, merges uploaded readings by date, and shows the combined trend. Uploaded readings replace an older copy of the same date. Added regression coverage; all 62 tests pass in `.venv`.
 - Blocked — History is stored per browser and is not synchronized across browsers or servers. NASA POWER access is still required for live weather-adjusted estimates.
 - Next — Restart the local app, submit without a CSV to confirm the demo trend, then upload a later-month CSV and confirm the chart includes both periods.

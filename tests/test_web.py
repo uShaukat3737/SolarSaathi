@@ -190,7 +190,7 @@ class WebTest(unittest.TestCase):
 
         self.assertEqual(calls, [])
 
-    def test_detector_must_find_a_panel_before_running_classifier(self):
+    def test_detector_miss_keeps_inverter_analysis_available(self):
         from app.web import analyze_form
         from vision.detection import DetectionSummary
 
@@ -217,10 +217,19 @@ class WebTest(unittest.TestCase):
             "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": "",
         }
 
-        with self.assertRaisesRegex(ValueError, "could not find a solar panel"):
-            analyze_form(fields, {"photo": image.getvalue()}, None, predict, FakeDetector(), None)
+        start = datetime(2025, 5, 31, 19, tzinfo=timezone.utc)
+        hours = [
+            WeatherHour(start + timedelta(hours=index), 500, 0, 500, 25, 500)
+            for index in range(24 * 30)
+        ]
+        analysis, sample = analyze_form(
+            fields, {"photo": image.getvalue()}, lambda *_: hours, predict, FakeDetector(), None
+        )
 
+        self.assertFalse(sample)
         self.assertEqual(calls, ["detector"])
+        self.assertEqual(len(analysis.days), 30)
+        self.assertIsNone(analysis.report.label)
 
     def test_photo_defect_area_is_linked_cautiously_to_inverter_loss(self):
         from app.analysis import summarize

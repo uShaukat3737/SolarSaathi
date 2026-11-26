@@ -179,13 +179,18 @@ def analyze_form(fields, files, weather, predict, detector, select):
         if detector is not None:
             detection = detector.detect(photo)
             if detection.panel is None:
-                raise ValueError(
-                    "We could not find a solar panel in this image. Upload a clear close-up of one panel."
-                )
-        if predict is None:
+                LOGGER.info("Panel detector did not verify the uploaded photo; continuing with inverter analysis")
+                prediction = None
+            else:
+                if predict is None:
+                    raise ValueError("Photo analysis needs the classifier checkpoint from Colab.")
+                photo.seek(0)
+                prediction = predict(photo)
+        elif predict is None:
             raise ValueError("Photo analysis needs the classifier checkpoint from Colab.")
-        photo.seek(0)
-        prediction = predict(photo)
+        elif detector is None:
+            photo.seek(0)
+            prediction = predict(photo)
     if weather is None:
         raise ValueError("Configure NASA POWER before analyzing inverter readings.")
     actual = dict(history)
