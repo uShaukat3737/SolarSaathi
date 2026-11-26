@@ -1,3 +1,7 @@
+- Done — Updated the normal web Analyze flow to use `demo/inverter_gradual_soiling.csv` when no inverter CSV is uploaded, while prioritizing an uploaded CSV and clearly labeling the fallback in the report. Added regression coverage; the full 61-test suite passes in `.venv`.
+- Blocked — No blockers for the fallback behavior. The system still needs NASA POWER access to calculate weather-adjusted results.
+- Next — Restart the local app and verify a photo-only submission shows the bundled demo readings, then upload a real CSV to confirm it overrides the fallback.
+
 - Done — Verified the downloaded image splits, built the resumable Colab workflow, and checked the Week 1 web and CLI flows with synthetic output and live NASA POWER weather.
 - Blocked — The final Colab checkpoint and held-out metrics are pending. The optional hosted guidance client has fixture coverage and still needs a live provider run.
 - Next — Load the finished Colab checkpoint and verify a real photo and inverter CSV in the same web session.

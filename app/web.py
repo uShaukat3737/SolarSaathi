@@ -25,6 +25,7 @@ SAMPLE_TARIFF = Decimal("35")
 MIN_WEATHER_YEAR = 2001
 LOCAL_ORIGIN_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 STATIC_DIR = Path(__file__).with_name("static")
+DEMO_CSV_PATH = Path(__file__).resolve().parent.parent / "demo" / "inverter_gradual_soiling.csv"
 ASSETS = {"/static/dashboard.css": "text/css", "/static/dashboard.js": "text/javascript"}
 DEFAULTS = {"city": "Islamabad", "capacity": "5", "panels": "", "latitude": "33.7", "longitude": "73.1", "tilt": "", "azimuth": "", "tariff": "", "cleaning_cost": ""}
 SECURITY_HEADERS = (
@@ -115,6 +116,13 @@ def form_number(value: str, label: str, *, maximum: int) -> Decimal:
     return number
 
 
+def load_demo_csv() -> bytes:
+    try:
+        return DEMO_CSV_PATH.read_bytes()
+    except OSError as error:
+        raise ValueError("The bundled demo inverter CSV is unavailable.") from error
+
+
 def analyze_form(fields, files, weather, predict, detector, select):
     try:
         profile = PVProfile(
@@ -127,7 +135,12 @@ def analyze_form(fields, files, weather, predict, detector, select):
     if profile.capacity_kw > 10_000:
         raise ValueError("Enter a rooftop system capacity up to 10,000 kW.")
     sample = fields.get("mode") == "sample"
-    tariff = form_number(fields["tariff"], "tariff", maximum=100_000) if fields["tariff"] or (files.get("csv") and not sample) else SAMPLE_TARIFF
+    demo_csv_used = False
+    if not sample and not files.get("csv"):
+        files = dict(files)
+        files["csv"] = load_demo_csv()
+        demo_csv_used = True
+    tariff = form_number(fields["tariff"], "tariff", maximum=100_000) if fields["tariff"] else SAMPLE_TARIFF
     cost = form_number(fields["cleaning_cost"], "cleaning cost", maximum=100_000_000) if fields["cleaning_cost"] else None
     if sample:
         expected = {date(2025, 6, 1) + timedelta(days=index): profile.capacity_kw * SAMPLE_DAILY_KWH_PER_KW for index in range(SAMPLE_DAYS)}
@@ -152,15 +165,17 @@ def analyze_form(fields, files, weather, predict, detector, select):
             raise ValueError("Photo analysis needs the classifier checkpoint from Colab.")
         photo.seek(0)
         prediction = predict(photo)
-    if not files.get("csv"):
-        return summarize([], tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select, detection=detection), False
     if weather is None:
         raise ValueError("Configure NASA POWER before analyzing inverter readings.")
     actual = parse_inverter_csv(files["csv"].decode("utf-8-sig"))
     if min(actual).year < MIN_WEATHER_YEAR:
         raise ValueError("Hourly weather is available for dates from 2001 onward.")
     hours = weather(profile.latitude, profile.longitude, min(actual) - timedelta(days=1), max(actual))
-    return analyze_output(actual, profile, hours, tariff=tariff, cleaning_cost=cost, prediction=prediction, select=select, detection=detection), False
+    return analyze_output(
+        actual, profile, hours, tariff=tariff, cleaning_cost=cost,
+        prediction=prediction, select=select, detection=detection,
+        demo_csv_used=demo_csv_used,
+    ), False
 
 
 def create_app(*, weather=None, predict=None, detector=None, select=None):

@@ -11,6 +11,29 @@ from pvmodel.expected_yield import WeatherHour
 
 
 class WebTest(unittest.TestCase):
+    def test_missing_csv_uses_bundled_demo_readings(self):
+        from app.web import analyze_form
+
+        start = datetime(2025, 5, 31, 19, tzinfo=timezone.utc)
+        hours = [
+            WeatherHour(start + timedelta(hours=index), 500, 0, 500, 25, 500)
+            for index in range(24 * 30)
+        ]
+        fields = {
+            "capacity": "5", "latitude": "33.7", "longitude": "73.1",
+            "tilt": "", "azimuth": "", "tariff": "35", "cleaning_cost": "",
+        }
+
+        analysis, sample = analyze_form(fields, {}, lambda *_: hours, None, None, None)
+
+        self.assertFalse(sample)
+        self.assertTrue(analysis.demo_csv_used)
+        self.assertEqual(len(analysis.days), 30)
+        from app.views import render_page
+        from app.web import DEFAULTS
+        html = render_page({**DEFAULTS, **fields}, analysis, sample=False, error="")
+        self.assertIn("bundled demo readings were used", html)
+
     def test_profile_photo_and_csv_return_a_safe_grounded_report(self):
         from app.web import create_app
 
