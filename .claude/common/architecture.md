@@ -76,6 +76,7 @@ MyDrive/solarSathi/            (some cells say solarSaathi — verify)
 
 | Path | Notes |
 |---|---|
+| `start-demo.bat`, `start-demo.ps1` | Windows one-command launcher: validates checkpoints, creates local TLS files, sets NASA POWER endpoint, starts app and opens browser |
 | `checkpoints/classifier.pt` | Corrected EfficientNetV2-S production checkpoint for photo inference (gitignored) |
 | `data/raw`, `data/processed`, `data/cache` | Local data (gitignored) |
 | `eval/results/dataset_split.json` | Split report (counts before/after dedup) |

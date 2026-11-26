@@ -45,6 +45,12 @@ prepare_yolo_detection(); generate_mask_drafts()         # SAM drafts, need revi
 
 ## App
 
+Windows one-command demo (starts HTTPS, uses the local classifier and YOLO checkpoints, and opens the browser):
+
+```powershell
+.\start-demo.bat
+```
+
 ```bash
 python3 -m app report --sample                                        # offline sample report (stdlib only)
 python3 -m app report --csv /path/inverter.csv --capacity 5 --tariff 35 [--photo img.jpg]

@@ -108,3 +108,8 @@
 - Done — Added clean, dusty, bird-dropping, and physical-damage demo photos from the CC BY 4.0 Roboflow Panel Solar v1 archive. All four passed photo-quality checks and the selected classifier/YOLO predictions agreed. Clean photo-only reports now say no photo-based maintenance action is needed only if no detector defects are marked; panel-only detection no longer incorrectly says the panel box is missing. Regression tests verify detector and inverter warnings are not suppressed. All 58 tests pass.
 - Blocked — These are selected examples from rooftop/detector data, not independent accuracy evidence or the intended close-up phone-photo domain. A separate local-only check of user phone photos showed several true-labeled examples fail the YOLO panel gate or produce model disagreements; two inverter-report screenshots also pass the current photo checks. Those personal images were not added to the repository.
 - Next — Use the four examples in the demo, then finish the write-up/recording and remaining external validation.
+
+## 2026-11-26 (one-command Windows demo launcher)
+- Done — Added `start-demo.bat` and `start-demo.ps1` to validate the local environment/checkpoints, prepare local TLS files, set the NASA POWER endpoint, start the HTTPS app, and open the browser. Smoke-tested the live app with an HTTPS 200 response on port 8765.
+- Blocked — The generated localhost certificate is self-signed and may show a browser warning; it is not installed into the Windows trust store. Live CSV analysis still requires internet access to NASA POWER.
+- Next — Launch the demo with `start-demo.bat`; continue the write-up, recording, and remaining external validation.

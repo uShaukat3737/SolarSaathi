@@ -53,7 +53,21 @@ The browser app, CSV analysis, and sample report use Python’s standard library
 python3 -m app report --sample
 ```
 
-Start the loopback web app with a localhost TLS certificate and matching key. Use a certificate trusted by your browser and open the HTTPS address printed at startup. Select **Run sample** for a simulated soiling scenario, or upload a close-up photo and an inverter CSV.
+### One-command Windows demo
+
+Double-click `start-demo.bat` in the repository folder, or run:
+
+```powershell
+.\start-demo.bat
+```
+
+The script checks `.venv` and both model checkpoints, creates a local self-signed TLS certificate if needed, configures the NASA POWER hourly endpoint, starts the app, and opens it in your browser at `https://localhost:8765/`. Press Ctrl+C in the script window to stop the server. A browser certificate warning may appear because the certificate is local and self-signed; the script does not add it to the Windows trust store. Server logs and the certificate are kept under `%LOCALAPPDATA%\SolarSaathi`.
+
+The web app remains loopback-only. **Run sample** works without network access; live inverter CSV analysis needs internet access to NASA POWER. Hosted guidance remains optional and uses the local fallback unless its environment variables are configured.
+
+### Manual server command
+
+For other environments, start the loopback web app with a localhost TLS certificate and matching key. Use a certificate trusted by your browser and open the HTTPS address printed at startup. Select **Run sample** for a simulated soiling scenario, or upload a close-up photo and an inverter CSV.
 
 ```sh
 python3 -m app serve --port 8443 --tls-cert /path/to/localhost.crt --tls-key /path/to/localhost.key
