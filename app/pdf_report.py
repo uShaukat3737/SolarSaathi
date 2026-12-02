@@ -46,6 +46,9 @@ def _register_fonts() -> tuple[str, str]:
     candidates = (
         ("SolarSaathiSans", Path("C:/Windows/Fonts/tahoma.ttf"), Path("C:/Windows/Fonts/tahomabd.ttf")),
         ("SolarSaathiSans", Path("C:/Windows/Fonts/arial.ttf"), Path("C:/Windows/Fonts/arialbd.ttf")),
+        # macOS fallbacks (only reached when no Windows font exists); both cover Arabic script for Urdu.
+        ("SolarSaathiSans", Path("/System/Library/Fonts/Supplemental/Tahoma.ttf"), Path("/System/Library/Fonts/Supplemental/Tahoma Bold.ttf")),
+        ("SolarSaathiSans", Path("/System/Library/Fonts/Supplemental/Arial.ttf"), Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")),
     )
     for name, regular, bold in candidates:
         if regular.is_file() and bold.is_file():
