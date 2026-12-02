@@ -2,9 +2,12 @@ from decimal import Decimal
 from io import BytesIO
 import re
 import unittest
+from pathlib import PurePath
+from unittest import mock
 from wsgiref.util import setup_testing_defaults
 
 from app.analysis import summarize
+from app import pdf_report
 from app.pdf_report import build_pdf
 
 
@@ -53,3 +56,33 @@ class PdfReportTest(unittest.TestCase):
         self.assertEqual(pdf_status[0][1]["Content-Type"], "application/pdf")
         self.assertIn("attachment", pdf_status[0][1]["Content-Disposition"])
         self.assertTrue(payload.startswith(b"%PDF-"))
+
+
+class FontFallbackTest(unittest.TestCase):
+    def _register_with_files(self, existing):
+        """Run _register_fonts with only the given font paths 'present'; return (result, registered paths)."""
+        registered = []
+        present = {PurePath(path).as_posix() for path in existing}
+        with mock.patch.object(pdf_report.Path, "is_file", lambda self: PurePath(self).as_posix() in present),                 mock.patch.object(pdf_report.pdfmetrics, "getRegisteredFontNames", return_value=[]),                 mock.patch.object(pdf_report.pdfmetrics, "registerFont"),                 mock.patch.object(pdf_report, "TTFont", side_effect=lambda name, path: registered.append(path)):
+            return pdf_report._register_fonts(), registered
+
+    def test_windows_fonts_are_still_preferred(self):
+        result, registered = self._register_with_files([
+            "C:/Windows/Fonts/tahoma.ttf", "C:/Windows/Fonts/tahomabd.ttf",
+            "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        ])
+        self.assertEqual(result, ("SolarSaathiSans", "SolarSaathiSans-Bold"))
+        self.assertTrue(registered[0].endswith("tahoma.ttf"))
+
+    def test_macos_arial_is_used_when_windows_fonts_are_missing(self):
+        result, registered = self._register_with_files([
+            "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        ])
+        self.assertEqual(result, ("SolarSaathiSans", "SolarSaathiSans-Bold"))
+        self.assertTrue(registered[0].endswith("Arial.ttf"))
+
+    def test_helvetica_remains_the_last_resort(self):
+        result, registered = self._register_with_files([])
+        self.assertEqual(result, ("Helvetica", "Helvetica-Bold"))
+        self.assertEqual(registered, [])
+
