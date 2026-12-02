@@ -177,3 +177,13 @@
 - Done — Verified the complete downloader flow for all four demo classes: clean, dusty, bird droppings, and physical damage. Every case produced a rich hosted report and valid PDF. The physical-damage case correctly requires technician urgency `now`; hosted output that weakens that action or returns an empty escalation is rejected and replaced by deterministic guidance. Final suite: 76/76 tests passed.
 - Blocked — The four checks use the bundled demo photos and the July inverter CSV, so they verify application behavior and report grounding, not real-world classifier accuracy on new sites.
 - Next — Use the four generated reports in the final demo and write-up; no further core report work is currently required.
+
+## 2026-11-29 (submission package)
+- Done — Built `submission/`: 11-slide deck (`SolarSaathi_Presentation.pptx`), Word note on gen-AI requirements, architecture and security (`SolarSaathi_Requirements_Architecture_Security.docx`), and a timed demo script. Generated from `build_deck.js` / `build_doc.js` using pptxgenjs and docx installed outside the repo; every figure is taken from `experiments.md` and `eval/results/`.
+- Blocked — No LibreOffice/Office on this machine, so slides and page count were not rendered; layout and the 4-page limit need a visual check in PowerPoint/Word. Walkthrough not yet recorded; hosted-model shots need the Groq env vars.
+- Next — Open both files, fix any overflow, record the demo per `submission/DEMO_SCRIPT.md`.
+
+## 2026-12-02 (submission polish)
+- Done — Gave the deck a solar theme (sunrise/panel artwork, sun badges, numbered discs), rebuilt the architecture slide as a swim-lane flow, and added the same flow diagram as Figure 1 in the Word note (`submission/make_assets.py`, `make_diagram.py`). `submission/SolarSaathi_Presentation.pptx` is now the hand-edited copy from Google Slides (thermal row, hotspot line and "India" wording changed); `build_deck.js` still holds the pre-edit text.
+- Blocked — Still no PowerPoint/LibreOffice here, so slides and the docx page layout were validated structurally but not visually checked. PDF export uses Windows-only font paths, so Urdu PDFs need a font path added before running on macOS.
+- Next — Move the project to the MacBook (clone, copy `checkpoints/*.pt` and `.env`, install torch/ultralytics/opencv), then fix the macOS font path.
